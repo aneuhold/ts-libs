@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import { RequiredUserIdSchema } from '../../schemas/required-refs/RequiredUserId.js';
 import { UUIDSchema } from '../../schemas/UUIDSchema.js';
-import {
-  BaseDocumentWithTypeSchema,
-  BaseDocumentWithUpdatedAndCreatedDatesSchema
-} from '../BaseDocument.js';
+import { BaseDocumentWithTypeSchema, BaseDocumentWithAuditDatesSchema } from '../BaseDocument.js';
 
 /**
  * The docType value for WorkoutSet documents.
@@ -17,7 +14,7 @@ export const WorkoutSet_docType = 'workoutSet';
 export const WorkoutSetSchema = z.object({
   ...BaseDocumentWithTypeSchema.shape,
   ...RequiredUserIdSchema.shape,
-  ...BaseDocumentWithUpdatedAndCreatedDatesSchema.shape,
+  ...BaseDocumentWithAuditDatesSchema.shape,
   docType: z.literal(WorkoutSet_docType).default(WorkoutSet_docType),
   /**
    * The ID of the workout exercise this set belongs to.

@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import { RequiredUserIdSchema } from '../../schemas/required-refs/RequiredUserId.js';
 import { UUIDSchema } from '../../schemas/UUIDSchema.js';
-import {
-  BaseDocumentWithTypeSchema,
-  BaseDocumentWithUpdatedAndCreatedDatesSchema
-} from '../BaseDocument.js';
+import { BaseDocumentWithTypeSchema, BaseDocumentWithAuditDatesSchema } from '../BaseDocument.js';
 
 /**
  * The docType value for WorkoutMicrocycle documents.
@@ -17,7 +14,7 @@ export const WorkoutMicrocycle_docType = 'workoutMicrocycle';
 export const WorkoutMicrocycleSchema = z.object({
   ...BaseDocumentWithTypeSchema.shape,
   ...RequiredUserIdSchema.shape,
-  ...BaseDocumentWithUpdatedAndCreatedDatesSchema.shape,
+  ...BaseDocumentWithAuditDatesSchema.shape,
   docType: z.literal(WorkoutMicrocycle_docType).default(WorkoutMicrocycle_docType),
   /**
    * The ID of the mesocycle this microcycle belongs to.

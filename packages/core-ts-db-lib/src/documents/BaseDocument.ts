@@ -21,7 +21,7 @@ export const BaseDocumentWithTypeSchema = BaseDocumentSchema.extend({
   docType: z.string()
 });
 
-export const BaseDocumentWithUpdatedAndCreatedDatesSchema = z.object({
+export const BaseDocumentWithAuditDatesSchema = z.object({
   /**
    * The date this document was created.
    */
@@ -29,7 +29,12 @@ export const BaseDocumentWithUpdatedAndCreatedDatesSchema = z.object({
   /**
    * The date this document was last updated.
    */
-  lastUpdatedDate: z.date().default(() => new Date())
+  lastUpdatedDate: z.date().default(() => new Date()),
+  /**
+   * The date this document was soft-deleted. A document with this set is
+   * treated as deleted.
+   */
+  deletedDate: z.date().nullish()
 });
 
 /**
@@ -43,8 +48,7 @@ export type BaseDocument = z.infer<typeof BaseDocumentSchema>;
 export type BaseDocumentWithType = z.infer<typeof BaseDocumentWithTypeSchema>;
 
 /**
- * Base document type with `createdDate` and `lastUpdatedDate` fields.
+ * Base document type with `createdDate`, `lastUpdatedDate`, and `deletedDate`
+ * fields.
  */
-export type BaseDocumentWithUpdatedAndCreatedDates = z.infer<
-  typeof BaseDocumentWithUpdatedAndCreatedDatesSchema
->;
+export type BaseDocumentWithAuditDates = z.infer<typeof BaseDocumentWithAuditDatesSchema>;

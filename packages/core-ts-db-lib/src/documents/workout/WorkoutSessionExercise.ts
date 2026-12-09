@@ -3,10 +3,7 @@ import { FatigueSchema } from '../../embedded-types/workout/Fatigue.js';
 import { RsmSchema } from '../../embedded-types/workout/Rsm.js';
 import { RequiredUserIdSchema } from '../../schemas/required-refs/RequiredUserId.js';
 import { UUIDSchema } from '../../schemas/UUIDSchema.js';
-import {
-  BaseDocumentWithTypeSchema,
-  BaseDocumentWithUpdatedAndCreatedDatesSchema
-} from '../BaseDocument.js';
+import { BaseDocumentWithTypeSchema, BaseDocumentWithAuditDatesSchema } from '../BaseDocument.js';
 
 /**
  * The docType value for WorkoutSessionExercise documents.
@@ -19,7 +16,7 @@ export const WorkoutSessionExercise_docType = 'workoutSessionExercise';
 export const WorkoutSessionExerciseSchema = z.object({
   ...BaseDocumentWithTypeSchema.shape,
   ...RequiredUserIdSchema.shape,
-  ...BaseDocumentWithUpdatedAndCreatedDatesSchema.shape,
+  ...BaseDocumentWithAuditDatesSchema.shape,
   docType: z.literal(WorkoutSessionExercise_docType).default(WorkoutSessionExercise_docType),
   /**
    * The ID of the workout session this exercise belongs to.

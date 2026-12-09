@@ -1,7 +1,7 @@
 import type {
   BaseDocument,
   BaseDocumentWithType,
-  BaseDocumentWithUpdatedAndCreatedDates,
+  BaseDocumentWithAuditDates,
   RequiredUserId
 } from '@aneuhold/core-ts-db-lib';
 
@@ -28,9 +28,7 @@ export default class CleanDocument {
     return docCopy;
   }
 
-  static createdDate<TDocType extends BaseDocumentWithUpdatedAndCreatedDates>(
-    updateDoc: Partial<TDocType>
-  ) {
+  static createdDate<TDocType extends BaseDocumentWithAuditDates>(updateDoc: Partial<TDocType>) {
     const docCopy = { ...updateDoc };
     delete docCopy.createdDate;
     return docCopy;

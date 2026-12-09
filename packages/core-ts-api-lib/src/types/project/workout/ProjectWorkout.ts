@@ -17,11 +17,16 @@ import type { UUID } from 'crypto';
 /**
  * Base options for getting documents.
  */
-interface GetOptionsBase {
+export interface GetOptionsBase {
   /**
-   * Get all documents of this type if true.
+   * Get all documents of this type if true. Takes precedence over other options.
    */
   all?: boolean;
+  /**
+   * When set, only documents whose `lastUpdatedDate` is later than this date
+   * are returned, soft-deleted documents included.
+   */
+  updatedAfter?: Date;
 }
 
 /**
@@ -210,6 +215,10 @@ export interface ProjectWorkoutPrimaryInput {
  * Represents the output of the workout app primary endpoint.
  */
 export interface ProjectWorkoutPrimaryOutput {
+  /**
+   * The server time up to which the documents in this response are current.
+   */
+  syncDate: Date;
   mesocycles?: WorkoutMesocycle[];
   microcycles?: WorkoutMicrocycle[];
   sessions?: WorkoutSession[];
