@@ -3,17 +3,7 @@ import { DR } from '@aneuhold/core-ts-lib';
 import 'dotenv/config';
 import { parse } from 'jsonc-parser';
 import GitHubService from '../GitHub.service.js';
-
-/**
- * Defines the available sources for translation files.
- *
- * Each source corresponds to a specific project or module that has
- * its own translation file stored in the translations repository.
- */
-export enum TranslationSource {
-  /** Translations for the dashboard project */
-  Dashboard = 'dashboard'
-}
+import type { TranslationSource } from './types.js';
 
 /**
  * A class which can be used to get translations for personal projects. It is

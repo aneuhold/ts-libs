@@ -7,17 +7,17 @@ import { VersionType } from '../../types/VersionType.js';
 import ErrorUtils from '../../utils/ErrorUtils.js';
 import JsonUtils from '../../utils/JsonUtils.js';
 import ChangelogService from '../ChangelogService/index.js';
-import { DR } from '../DependencyRegistry.js';
+import { DR } from '../DR.js';
 import DependencyService from '../Dependency.service.js';
 import FileSystemService from '../FileSystemService/FileSystem.service.js';
 import StringService from '../String.service.js';
-
-const execAsync = promisify(exec);
 
 /**
  * Utility service containing common functionality shared between JSR and NPM package services.
  */
 export default class PackageServiceUtils {
+  static #execAsync = promisify(exec);
+
   /**
    * Gets the package name and version from package.json.
    *
@@ -134,7 +134,7 @@ export default class PackageServiceUtils {
   static async resetGitChanges(): Promise<void> {
     DR.logger.info('Resetting git changes');
     try {
-      await execAsync('git reset --hard HEAD');
+      await PackageServiceUtils.#execAsync('git reset --hard HEAD');
     } catch (error) {
       DR.logger.error(`Failed to reset git changes: ${ErrorUtils.getErrorString(error)}`);
       throw error;
@@ -231,7 +231,7 @@ export default class PackageServiceUtils {
     let latestVersion: string | null = null;
 
     try {
-      const { stdout } = await execAsync(`npm view ${packageName}`);
+      const { stdout } = await PackageServiceUtils.#execAsync(`npm view ${packageName}`);
 
       // Parse the npm view output to extract the latest version
       const latestVersionMatch = stdout.match(/latest:\s*([^\s|]+)/);

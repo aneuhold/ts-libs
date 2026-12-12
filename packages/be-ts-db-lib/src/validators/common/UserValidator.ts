@@ -14,6 +14,30 @@ export default class UserValidator extends IValidator<User> {
     super(UserSchema, UserSchema.partial());
   }
 
+  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
+    const userRepo = UserRepository.getRepo();
+    const allUsers = await userRepo.getAll();
+
+    await this.runStandardValidationForRepository({
+      dryRun,
+      docName: 'User',
+      allDocs: allUsers,
+      shouldDelete: (user: User) => {
+        if (user.userName.startsWith(TEST_USER_NAME_PREFIX)) {
+          DR.logger.error(`User with ID: ${user._id} is a test user and should be deleted`);
+          return true;
+        }
+        return false;
+      },
+      deletionFunction: async (docIdsToDelete: UUID[]) => {
+        await userRepo.deleteList(docIdsToDelete);
+      },
+      updateFunction: async (docsToUpdate: User[]) => {
+        await userRepo.updateMany(docsToUpdate);
+      }
+    });
+  }
+
   protected async validateNewObjectBusinessLogic(newUser: User): Promise<void> {
     // Check if the username already exists
     const userRepo = UserRepository.getRepo();
@@ -47,30 +71,6 @@ export default class UserValidator extends IValidator<User> {
     if (userToUpdate.userName && userInDb.userName !== userToUpdate.userName) {
       await this.#checkIfUserNameExists(userRepo, userToUpdate.userName);
     }
-  }
-
-  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
-    const userRepo = UserRepository.getRepo();
-    const allUsers = await userRepo.getAll();
-
-    await this.runStandardValidationForRepository({
-      dryRun,
-      docName: 'User',
-      allDocs: allUsers,
-      shouldDelete: (user: User) => {
-        if (user.userName.startsWith(TEST_USER_NAME_PREFIX)) {
-          DR.logger.error(`User with ID: ${user._id} is a test user and should be deleted`);
-          return true;
-        }
-        return false;
-      },
-      deletionFunction: async (docIdsToDelete: UUID[]) => {
-        await userRepo.deleteList(docIdsToDelete);
-      },
-      updateFunction: async (docsToUpdate: User[]) => {
-        await userRepo.updateMany(docsToUpdate);
-      }
-    });
   }
 
   /**

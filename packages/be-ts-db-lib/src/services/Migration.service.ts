@@ -115,8 +115,6 @@ export default class MigrationService {
       DR.logger.info(`Updated config for ${update.userName} (${update.configId})`);
     }
 
-    DR.logger.success(
-      `User config migration complete. Updated ${updates.length} configs.`
-    );
+    DR.logger.success(`User config migration complete. Updated ${updates.length} configs.`);
   }
 }

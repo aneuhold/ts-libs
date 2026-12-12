@@ -2,7 +2,7 @@ import type { DashboardTask, User } from '@aneuhold/core-ts-db-lib';
 import { DashboardTask_docType, DashboardTaskService } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { BulkWriteResult, DeleteResult, UpdateResult } from 'mongodb';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import CleanDocument from '../../util/DocumentCleaner.js';
 import DashboardTaskValidator from '../../validators/dashboard/TaskValidator.js';
@@ -44,8 +44,6 @@ export default class DashboardTaskRepository extends DashboardBaseWithUserIdRepo
       }
     };
   }
-
-  protected setupSubscribers(): void {}
 
   /**
    * Gets the singleton instance of the {@link DashboardTaskRepository}.
@@ -191,26 +189,6 @@ export default class DashboardTaskRepository extends DashboardBaseWithUserIdRepo
   }
 
   /**
-   * Gets all the task IDs that need to be deleted if the provided list of
-   * tasks is deleted.
-   *
-   * @param taskIds The IDs of the tasks to delete.
-   * @returns The list of task IDs to delete.
-   */
-  async #getAllTaskIDsToDelete(taskIds: UUID[]): Promise<UUID[]> {
-    if (taskIds.length === 0) {
-      return taskIds;
-    }
-    const initialTask = await this.get({ _id: taskIds[0] });
-    if (!initialTask) {
-      return taskIds;
-    }
-    const allUserTasks = await this.getAllForUser(initialTask.userId);
-    const childrenIds = DashboardTaskService.getChildrenIds(allUserTasks, taskIds);
-    return [...taskIds, ...childrenIds];
-  }
-
-  /**
    * Deletes all tasks for a user and cleans up assignedTo references.
    *
    * @param userId - The user ID to delete tasks for.
@@ -247,5 +225,27 @@ export default class DashboardTaskRepository extends DashboardBaseWithUserIdRepo
       { assignedTo: { $in: userIds }, docType: DashboardTask_docType },
       { $set: { assignedTo: undefined } }
     );
+  }
+
+  protected setupSubscribers(): void {}
+
+  /**
+   * Gets all the task IDs that need to be deleted if the provided list of
+   * tasks is deleted.
+   *
+   * @param taskIds The IDs of the tasks to delete.
+   * @returns The list of task IDs to delete.
+   */
+  async #getAllTaskIDsToDelete(taskIds: UUID[]): Promise<UUID[]> {
+    if (taskIds.length === 0) {
+      return taskIds;
+    }
+    const initialTask = await this.get({ _id: taskIds[0] });
+    if (!initialTask) {
+      return taskIds;
+    }
+    const allUserTasks = await this.getAllForUser(initialTask.userId);
+    const childrenIds = DashboardTaskService.getChildrenIds(allUserTasks, taskIds);
+    return [...taskIds, ...childrenIds];
   }
 }

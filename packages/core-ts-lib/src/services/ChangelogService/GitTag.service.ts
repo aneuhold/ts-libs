@@ -1,6 +1,6 @@
 import { execSync } from 'child_process';
 import ErrorUtils from '../../utils/ErrorUtils.js';
-import { DR } from '../DependencyRegistry.js';
+import { DR } from '../DR.js';
 
 /**
  * Service for handling Git tag operations related to changelog management.

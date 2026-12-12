@@ -25,20 +25,6 @@ export default class UserRepository extends BaseRepository<User> {
     super(UserRepository.#COLLECTION_NAME, new UserValidator());
   }
 
-  protected setupSubscribers(): void {
-    this.subscribeToChanges(DashboardUserConfigRepository.getListenersForUserRepo());
-    this.subscribeToChanges(DashboardTaskRepository.getListenersForUserRepo());
-    this.subscribeToChanges(DashboardNonogramKatanaItemRepository.getListenersForUserRepo());
-    this.subscribeToChanges(DashboardNonogramKatanaUpgradeRepository.getListenersForUserRepo());
-    this.subscribeToChanges(WorkoutMuscleGroupRepository.getListenersForUserRepo());
-    this.subscribeToChanges(WorkoutEquipmentTypeRepository.getListenersForUserRepo());
-    this.subscribeToChanges(WorkoutExerciseRepository.getListenersForUserRepo());
-    this.subscribeToChanges(WorkoutExerciseCalibrationRepository.getListenersForUserRepo());
-    this.subscribeToChanges(WorkoutMesocycleRepository.getListenersForUserRepo());
-    this.subscribeToChanges(WorkoutMicrocycleRepository.getListenersForUserRepo());
-    this.subscribeToChanges(WorkoutUserConfigRepository.getListenersForUserRepo());
-  }
-
   /**
    * Gets the singleton instance of the {@link UserRepository}.
    */
@@ -79,5 +65,19 @@ export default class UserRepository extends BaseRepository<User> {
       userName: user.userName,
       _id: user._id
     }));
+  }
+
+  protected setupSubscribers(): void {
+    this.subscribeToChanges(DashboardUserConfigRepository.getListenersForUserRepo());
+    this.subscribeToChanges(DashboardTaskRepository.getListenersForUserRepo());
+    this.subscribeToChanges(DashboardNonogramKatanaItemRepository.getListenersForUserRepo());
+    this.subscribeToChanges(DashboardNonogramKatanaUpgradeRepository.getListenersForUserRepo());
+    this.subscribeToChanges(WorkoutMuscleGroupRepository.getListenersForUserRepo());
+    this.subscribeToChanges(WorkoutEquipmentTypeRepository.getListenersForUserRepo());
+    this.subscribeToChanges(WorkoutExerciseRepository.getListenersForUserRepo());
+    this.subscribeToChanges(WorkoutExerciseCalibrationRepository.getListenersForUserRepo());
+    this.subscribeToChanges(WorkoutMesocycleRepository.getListenersForUserRepo());
+    this.subscribeToChanges(WorkoutMicrocycleRepository.getListenersForUserRepo());
+    this.subscribeToChanges(WorkoutUserConfigRepository.getListenersForUserRepo());
   }
 }

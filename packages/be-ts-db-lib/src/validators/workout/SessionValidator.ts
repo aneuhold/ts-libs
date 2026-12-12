@@ -13,6 +13,44 @@ export default class WorkoutSessionValidator extends IValidator<WorkoutSession> 
     super(WorkoutSessionSchema, WorkoutSessionSchema.partial());
   }
 
+  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
+    const sessionRepo = WorkoutSessionRepository.getRepo();
+    const allSessions = await sessionRepo.getAll();
+    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
+    const allMicrocycleIds = await WorkoutMicrocycleRepository.getRepo().getAllIdsAsHash();
+
+    await this.runStandardValidationForRepository({
+      dryRun,
+      docName: 'Workout Session',
+      allDocs: allSessions,
+      shouldDelete: (session: WorkoutSession) => {
+        if (!allUserIds[session.userId]) {
+          DR.logger.error(`Workout Session with ID: ${session._id} has no valid associated user.`);
+          return true;
+        }
+        return false;
+      },
+      additionalValidation: (session: WorkoutSession) => {
+        const updatedDoc = { ...session };
+        const errors: string[] = [];
+
+        // Check microcycle if it exists
+        if (session.workoutMicrocycleId && !allMicrocycleIds[session.workoutMicrocycleId]) {
+          errors.push(`Microcycle with ID: ${session.workoutMicrocycleId} does not exist.`);
+          updatedDoc.workoutMicrocycleId = null;
+        }
+
+        return { updatedDoc, errors };
+      },
+      deletionFunction: async (docIdsToDelete: UUID[]) => {
+        await sessionRepo.deleteList(docIdsToDelete);
+      },
+      updateFunction: async (docsToUpdate: WorkoutSession[]) => {
+        await sessionRepo.updateMany(docsToUpdate);
+      }
+    });
+  }
+
   protected async validateNewObjectBusinessLogic(
     newSession: WorkoutSession,
     meta?: DbOperationMetaData
@@ -60,43 +98,5 @@ export default class WorkoutSessionValidator extends IValidator<WorkoutSession> 
     if (errors.length > 0) {
       ErrorUtils.throwErrorList(errors, updatedSession);
     }
-  }
-
-  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
-    const sessionRepo = WorkoutSessionRepository.getRepo();
-    const allSessions = await sessionRepo.getAll();
-    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
-    const allMicrocycleIds = await WorkoutMicrocycleRepository.getRepo().getAllIdsAsHash();
-
-    await this.runStandardValidationForRepository({
-      dryRun,
-      docName: 'Workout Session',
-      allDocs: allSessions,
-      shouldDelete: (session: WorkoutSession) => {
-        if (!allUserIds[session.userId]) {
-          DR.logger.error(`Workout Session with ID: ${session._id} has no valid associated user.`);
-          return true;
-        }
-        return false;
-      },
-      additionalValidation: (session: WorkoutSession) => {
-        const updatedDoc = { ...session };
-        const errors: string[] = [];
-
-        // Check microcycle if it exists
-        if (session.workoutMicrocycleId && !allMicrocycleIds[session.workoutMicrocycleId]) {
-          errors.push(`Microcycle with ID: ${session.workoutMicrocycleId} does not exist.`);
-          updatedDoc.workoutMicrocycleId = null;
-        }
-
-        return { updatedDoc, errors };
-      },
-      deletionFunction: async (docIdsToDelete: UUID[]) => {
-        await sessionRepo.deleteList(docIdsToDelete);
-      },
-      updateFunction: async (docsToUpdate: WorkoutSession[]) => {
-        await sessionRepo.updateMany(docsToUpdate);
-      }
-    });
   }
 }

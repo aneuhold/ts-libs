@@ -13,6 +13,39 @@ export default class WorkoutSetValidator extends IValidator<WorkoutSet> {
     super(WorkoutSetSchema, WorkoutSetSchema.partial());
   }
 
+  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
+    const setRepo = WorkoutSetRepository.getRepo();
+    const allSets = await setRepo.getAll();
+    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
+    const allSessionExerciseIds =
+      await WorkoutSessionExerciseRepository.getRepo().getAllIdsAsHash();
+
+    await this.runStandardValidationForRepository({
+      dryRun,
+      docName: 'Workout Set',
+      allDocs: allSets,
+      shouldDelete: (set: WorkoutSet) => {
+        if (!allUserIds[set.userId]) {
+          DR.logger.error(`Workout Set with ID: ${set._id} has no valid associated user.`);
+          return true;
+        }
+        if (!allSessionExerciseIds[set.workoutSessionExerciseId]) {
+          DR.logger.error(
+            `Workout Set with ID: ${set._id} has no valid associated session exercise.`
+          );
+          return true;
+        }
+        return false;
+      },
+      deletionFunction: async (docIdsToDelete: UUID[]) => {
+        await setRepo.deleteList(docIdsToDelete);
+      },
+      updateFunction: async (docsToUpdate: WorkoutSet[]) => {
+        await setRepo.updateMany(docsToUpdate);
+      }
+    });
+  }
+
   protected async validateNewObjectBusinessLogic(
     newSet: WorkoutSet,
     meta?: DbOperationMetaData
@@ -65,38 +98,5 @@ export default class WorkoutSetValidator extends IValidator<WorkoutSet> {
     if (errors.length > 0) {
       ErrorUtils.throwErrorList(errors, updatedSet);
     }
-  }
-
-  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
-    const setRepo = WorkoutSetRepository.getRepo();
-    const allSets = await setRepo.getAll();
-    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
-    const allSessionExerciseIds =
-      await WorkoutSessionExerciseRepository.getRepo().getAllIdsAsHash();
-
-    await this.runStandardValidationForRepository({
-      dryRun,
-      docName: 'Workout Set',
-      allDocs: allSets,
-      shouldDelete: (set: WorkoutSet) => {
-        if (!allUserIds[set.userId]) {
-          DR.logger.error(`Workout Set with ID: ${set._id} has no valid associated user.`);
-          return true;
-        }
-        if (!allSessionExerciseIds[set.workoutSessionExerciseId]) {
-          DR.logger.error(
-            `Workout Set with ID: ${set._id} has no valid associated session exercise.`
-          );
-          return true;
-        }
-        return false;
-      },
-      deletionFunction: async (docIdsToDelete: UUID[]) => {
-        await setRepo.deleteList(docIdsToDelete);
-      },
-      updateFunction: async (docsToUpdate: WorkoutSet[]) => {
-        await setRepo.updateMany(docsToUpdate);
-      }
-    });
   }
 }

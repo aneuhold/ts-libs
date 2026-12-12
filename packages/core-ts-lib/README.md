@@ -33,12 +33,12 @@ Run `deno add jsr:@aneuhold/core-ts-lib`
 Pull in one of the services and use it like so:
 
 ```ts
-import { DependencyRegistry, ILogger } from '@aneuhold/core-ts-lib';
+import { DR, type ILogger } from '@aneuhold/core-ts-lib';
 // If using Node with JSR
-// import { DependencyRegistry, ILogger } from '@jsr/aneuhold__core-ts-lib';
+// import { DR, type ILogger } from '@jsr/aneuhold__core-ts-lib';
 
 // Get the logger instance from the registry
-const logger: ILogger = DependencyRegistry.logger;
+const logger: ILogger = DR.logger;
 
 export default function logSomething() {
   logger.info('Something');

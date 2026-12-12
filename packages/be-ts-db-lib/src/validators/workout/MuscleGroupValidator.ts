@@ -11,19 +11,6 @@ export default class WorkoutMuscleGroupValidator extends IValidator<WorkoutMuscl
     super(WorkoutMuscleGroupSchema, WorkoutMuscleGroupSchema.partial());
   }
 
-  protected validateNewObjectBusinessLogic(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  protected validateUpdateObjectBusinessLogic(
-    updatedMuscleGroup: Partial<WorkoutMuscleGroup>
-  ): Promise<void> {
-    if (!updatedMuscleGroup._id) {
-      ErrorUtils.throwError('No _id defined for WorkoutMuscleGroup update.', updatedMuscleGroup);
-    }
-    return Promise.resolve();
-  }
-
   async validateRepositoryInDb(dryRun: boolean): Promise<void> {
     const muscleGroupRepo = WorkoutMuscleGroupRepository.getRepo();
     const allMuscleGroups = await muscleGroupRepo.getAll();
@@ -49,5 +36,18 @@ export default class WorkoutMuscleGroupValidator extends IValidator<WorkoutMuscl
         await muscleGroupRepo.updateMany(docsToUpdate);
       }
     });
+  }
+
+  protected validateNewObjectBusinessLogic(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  protected validateUpdateObjectBusinessLogic(
+    updatedMuscleGroup: Partial<WorkoutMuscleGroup>
+  ): Promise<void> {
+    if (!updatedMuscleGroup._id) {
+      ErrorUtils.throwError('No _id defined for WorkoutMuscleGroup update.', updatedMuscleGroup);
+    }
+    return Promise.resolve();
   }
 }

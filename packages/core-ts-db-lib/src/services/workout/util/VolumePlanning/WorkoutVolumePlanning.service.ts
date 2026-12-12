@@ -8,14 +8,7 @@ import type { WorkoutSessionExercise } from '../../../../documents/workout/Worko
 import { WorkoutRecoverySessionBehavior } from '../../../../embedded-types/workout/MesocyclePlanningSettings.js';
 import type WorkoutMesocyclePlanContext from '../../Mesocycle/WorkoutMesocyclePlanContext.js';
 import WorkoutSessionExerciseService from '../../SessionExercise/WorkoutSessionExercise.service.js';
-
-/** An exercise eligible to receive additional sets during SFR-based distribution. */
-type SetAdditionCandidate = {
-  exerciseId: UUID;
-  sfr: number;
-  muscleGroupIndex: number;
-  previousSetCount: number;
-};
+import type { SetAdditionCandidate } from './types.js';
 
 /**
  * A service for handling volume planning operations across microcycles.

@@ -10,8 +10,8 @@ import type {
   OptionalUnlessRequiredId,
   UpdateResult
 } from 'mongodb';
-import type { RepoListeners, RepoSubscribers } from '../services/RepoSubscription.service.js';
-import RepoSubscriptionService from '../services/RepoSubscription.service.js';
+import RepoSubscriptionService from '../services/RepoSubscriptionService/RepoSubscription.service.js';
+import type { RepoListeners, RepoSubscribers } from '../services/RepoSubscriptionService/types.js';
 import type DbOperationMetaData from '../util/DbOperationMetaData.js';
 import DocumentCleaner from '../util/DocumentCleaner.js';
 import DocumentDb from '../util/DocumentDb.js';
@@ -49,27 +49,6 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
   ) {
     this.collectionName = collectionName;
   }
-
-  /**
-   * Gets the collection, initializing it if necessary.
-   *
-   * @returns The collection.
-   */
-  protected async getCollection(): Promise<Collection<TBaseType>> {
-    if (!this.#getCollectionPromise) {
-      this.#getCollectionPromise = DocumentDb.getCollection(this.collectionName);
-      try {
-        await this.#getCollectionPromise;
-      } catch (e) {
-        this.#getCollectionPromise = undefined;
-        throw e;
-      }
-      this.setupSubscribers();
-    }
-    return this.#getCollectionPromise;
-  }
-
-  protected abstract setupSubscribers(): void;
 
   /**
    * Registers a set of functions that will be called when a change happens
@@ -351,6 +330,27 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
 
     return collection.bulkWrite(bulkOps);
   }
+
+  /**
+   * Gets the collection, initializing it if necessary.
+   *
+   * @returns The collection.
+   */
+  protected async getCollection(): Promise<Collection<TBaseType>> {
+    if (!this.#getCollectionPromise) {
+      this.#getCollectionPromise = DocumentDb.getCollection(this.collectionName);
+      try {
+        await this.#getCollectionPromise;
+      } catch (e) {
+        this.#getCollectionPromise = undefined;
+        throw e;
+      }
+      this.setupSubscribers();
+    }
+    return this.#getCollectionPromise;
+  }
+
+  protected abstract setupSubscribers(): void;
 
   /**
    * Fetches and caches multiple documents, returning only those not already cached.

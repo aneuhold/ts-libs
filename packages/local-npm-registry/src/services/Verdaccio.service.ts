@@ -9,16 +9,13 @@ import http from 'http';
 import path from 'path';
 import { runServer } from 'verdaccio';
 import { DEFAULT_CONFIG, type LocalNpmConfig } from '../types/LocalNpmConfig.js';
+import type { StrictVerdaccioConfig } from '../types/StrictVerdaccioConfig.js';
 import { VERDACCIO_DB_FILE_NAME, isVerdaccioDb } from '../types/VerdaccioDb.js';
 import { ConfigService } from './Config.service.js';
 import { LocalPackageVersionService } from './LocalPackageVersion.service.js';
 import { NpmrcService } from './Npmrc.service.js';
 import { PackageJsonService } from './PackageJson.service.js';
 import { PackageManagerCliService } from './PackageManagerService/PackageManagerCli.service.js';
-
-type StrictVerdaccioConfig = Partial<VerdaccioConfig> & {
-  storage: string; // Ensure storage is always a string
-};
 
 /**
  * Service to manage the local Verdaccio registry.

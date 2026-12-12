@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## 🔖 [5.1.3] (2026-12-12)
+
+### 🏗️ Changed
+
+- Upgraded `@aneuhold/eslint-config` to `^3.1.0` and updated `@aneuhold/core-ts-lib` to `^2.4.12`.
+- `DocumentMap` and `DocumentOperations` are now defined in `BaseDocument.ts` instead of `Document.service.ts`. `DocumentMap` is still exported from the package.
+- `DashboardTaskFilterAndSortResult` is now defined in a Task service `types.ts` file. It is still exported from the package.
+
 ## 🔖 [5.1.2] (2026-11-21)
 
 ### ✅ Added
@@ -567,6 +575,7 @@ Updated dependency: now requires `@aneuhold/core-ts-lib@^2.3.11`.
 - Updated workflow permissions to allow repository write access
 
 <!-- Link References -->
+[5.1.3]: https://github.com/aneuhold/ts-libs/compare/core-ts-db-lib-v5.1.2...core-ts-db-lib-v5.1.3
 [5.1.2]: https://github.com/aneuhold/ts-libs/compare/core-ts-db-lib-v5.1.1...core-ts-db-lib-v5.1.2
 [5.1.1]: https://github.com/aneuhold/ts-libs/compare/core-ts-db-lib-v5.1.0...core-ts-db-lib-v5.1.1
 [5.1.0]: https://github.com/aneuhold/ts-libs/compare/core-ts-db-lib-v5.0.16...core-ts-db-lib-v5.1.0

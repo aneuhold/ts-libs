@@ -13,6 +13,46 @@ export default class WorkoutMicrocycleValidator extends IValidator<WorkoutMicroc
     super(WorkoutMicrocycleSchema, WorkoutMicrocycleSchema.partial());
   }
 
+  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
+    const microcycleRepo = WorkoutMicrocycleRepository.getRepo();
+    const allMicrocycles = await microcycleRepo.getAll();
+    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
+    const allMesocycleIds = await WorkoutMesocycleRepository.getRepo().getAllIdsAsHash();
+
+    await this.runStandardValidationForRepository({
+      dryRun,
+      docName: 'Workout Microcycle',
+      allDocs: allMicrocycles,
+      shouldDelete: (microcycle: WorkoutMicrocycle) => {
+        if (!allUserIds[microcycle.userId]) {
+          DR.logger.error(
+            `Workout Microcycle with ID: ${microcycle._id} has no valid associated user.`
+          );
+          return true;
+        }
+        return false;
+      },
+      additionalValidation: (microcycle: WorkoutMicrocycle) => {
+        const updatedDoc = { ...microcycle };
+        const errors: string[] = [];
+
+        // Check mesocycle if it exists
+        if (microcycle.workoutMesocycleId && !allMesocycleIds[microcycle.workoutMesocycleId]) {
+          errors.push(`Mesocycle with ID: ${microcycle.workoutMesocycleId} does not exist.`);
+          updatedDoc.workoutMesocycleId = null;
+        }
+
+        return { updatedDoc, errors };
+      },
+      deletionFunction: async (docIdsToDelete: UUID[]) => {
+        await microcycleRepo.deleteList(docIdsToDelete);
+      },
+      updateFunction: async (docsToUpdate: WorkoutMicrocycle[]) => {
+        await microcycleRepo.updateMany(docsToUpdate);
+      }
+    });
+  }
+
   protected async validateNewObjectBusinessLogic(
     newMicrocycle: WorkoutMicrocycle,
     meta?: DbOperationMetaData
@@ -60,45 +100,5 @@ export default class WorkoutMicrocycleValidator extends IValidator<WorkoutMicroc
     if (errors.length > 0) {
       ErrorUtils.throwErrorList(errors, updatedMicrocycle);
     }
-  }
-
-  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
-    const microcycleRepo = WorkoutMicrocycleRepository.getRepo();
-    const allMicrocycles = await microcycleRepo.getAll();
-    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
-    const allMesocycleIds = await WorkoutMesocycleRepository.getRepo().getAllIdsAsHash();
-
-    await this.runStandardValidationForRepository({
-      dryRun,
-      docName: 'Workout Microcycle',
-      allDocs: allMicrocycles,
-      shouldDelete: (microcycle: WorkoutMicrocycle) => {
-        if (!allUserIds[microcycle.userId]) {
-          DR.logger.error(
-            `Workout Microcycle with ID: ${microcycle._id} has no valid associated user.`
-          );
-          return true;
-        }
-        return false;
-      },
-      additionalValidation: (microcycle: WorkoutMicrocycle) => {
-        const updatedDoc = { ...microcycle };
-        const errors: string[] = [];
-
-        // Check mesocycle if it exists
-        if (microcycle.workoutMesocycleId && !allMesocycleIds[microcycle.workoutMesocycleId]) {
-          errors.push(`Mesocycle with ID: ${microcycle.workoutMesocycleId} does not exist.`);
-          updatedDoc.workoutMesocycleId = null;
-        }
-
-        return { updatedDoc, errors };
-      },
-      deletionFunction: async (docIdsToDelete: UUID[]) => {
-        await microcycleRepo.deleteList(docIdsToDelete);
-      },
-      updateFunction: async (docsToUpdate: WorkoutMicrocycle[]) => {
-        await microcycleRepo.updateMany(docsToUpdate);
-      }
-    });
   }
 }

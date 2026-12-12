@@ -1,7 +1,7 @@
 import type { User, WorkoutMesocycle, WorkoutMicrocycle } from '@aneuhold/core-ts-db-lib';
 import { WorkoutMicrocycle_docType } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import WorkoutMicrocycleValidator from '../../validators/workout/MicrocycleValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
@@ -41,8 +41,11 @@ export default class WorkoutMicrocycleRepository extends WorkoutBaseWithUserIdRe
     };
   }
 
-  protected setupSubscribers(): void {
-    this.subscribeToChanges(WorkoutSessionRepository.getListenersForMicrocycleRepo());
+  public static getRepo(): WorkoutMicrocycleRepository {
+    if (!WorkoutMicrocycleRepository.#singletonInstance) {
+      WorkoutMicrocycleRepository.#singletonInstance = new WorkoutMicrocycleRepository();
+    }
+    return WorkoutMicrocycleRepository.#singletonInstance;
   }
 
   /**
@@ -77,10 +80,7 @@ export default class WorkoutMicrocycleRepository extends WorkoutBaseWithUserIdRe
     }
   }
 
-  public static getRepo(): WorkoutMicrocycleRepository {
-    if (!WorkoutMicrocycleRepository.#singletonInstance) {
-      WorkoutMicrocycleRepository.#singletonInstance = new WorkoutMicrocycleRepository();
-    }
-    return WorkoutMicrocycleRepository.#singletonInstance;
+  protected setupSubscribers(): void {
+    this.subscribeToChanges(WorkoutSessionRepository.getListenersForMicrocycleRepo());
   }
 }

@@ -1,7 +1,7 @@
 import { exec, spawn } from 'child_process';
 import { promisify } from 'util';
 import ErrorUtils from '../../utils/ErrorUtils.js';
-import { DR } from '../DependencyRegistry.js';
+import { DR } from '../DR.js';
 import PackageServiceUtils from './PackageServiceUtils.js';
 
 /**

@@ -6,31 +6,14 @@ import type { DashboardTaskListSortSettings } from '../../../embedded-types/dash
 import { DashboardTaskSortDirection } from '../../../embedded-types/dashboard/task/SortSettings.js';
 import type { DashboardTagSettings } from '../../../embedded-types/dashboard/userConfig/Tags.js';
 import DocumentService from '../../Document.service.js';
-import type { DashboardTaskFilterResult } from './TaskFilter.service.js';
 import DashboardTaskFilterService from './TaskFilter.service.js';
 import DashboardTaskRecurrenceService from './TaskRecurrence.service.js';
 import DashboardTaskSortService from './TaskSort.service.js';
-
-/**
- * A type for the task filter settings for a particular task.
- */
-export type DashboardTaskFilterTaskInfo = {
-  taskId: UUID;
-  allChildrenIds: UUID[];
-};
-
-/**
- * The result of filtering and sorting tasks.
- */
-export type DashboardTaskFilterAndSortResult = {
-  filteredAndSortedIds: UUID[];
-  /**
-   * The IDs of the tasks that were filtered, but still apply to the same
-   * category. Does not include tasks that were filtered because of grand
-   * children tasks.
-   */
-  removedIds: UUID[];
-};
+import type {
+  DashboardTaskFilterAndSortResult,
+  DashboardTaskFilterResult,
+  DashboardTaskFilterTaskInfo
+} from './types.js';
 
 /**
  * A service for handling many different operations related to {@link DashboardTask}s.
