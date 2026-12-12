@@ -7,13 +7,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## 🔖 [2.4.12] (2026-12-12)
 
-### ✅ Added
-
 ### 🏗️ Changed
 
-### 🩹 Fixed
+- Upgraded `@aneuhold/eslint-config` to `^3.1.0`.
+- `NoopLogger` and `NoopTracer` are now defined in `utils` instead of the `ILogger` and `ITracer` interface files. They are still exported from the package.
+- `ReplaceInFilesOptions` is now defined in its own types file instead of `FileSystem.service.ts`. It is still exported from the package.
+- Updated the README example to use `DR`.
 
 ### 🔥 Removed
+
+- *Breaking Change:* Removed the `DependencyRegistry` export. Use `DR` instead.
 
 ## 🔖 [2.4.11] (2026-11-11)
 

@@ -7,13 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## 🔖 [4.2.44] (2026-12-12)
 
-### ✅ Added
-
 ### 🏗️ Changed
 
-### 🩹 Fixed
+- Upgraded `@aneuhold/eslint-config` to `^3.1.0` and updated `@aneuhold/core-ts-lib`, `@aneuhold/core-ts-db-lib`, and `@aneuhold/be-ts-lib` to their latest versions.
 
 ### 🔥 Removed
+
+- Removed the unused `ObjectSchemaState` enum from `BaseValidator.ts`.
 
 ## 🔖 [4.2.43] (2026-11-21)
 

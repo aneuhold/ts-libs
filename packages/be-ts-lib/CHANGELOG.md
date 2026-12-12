@@ -7,13 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## 🔖 [3.1.30] (2026-12-12)
 
-### ✅ Added
-
 ### 🏗️ Changed
 
-### 🩹 Fixed
-
-### 🔥 Removed
+- Upgraded `@aneuhold/eslint-config` to `^3.1.0` and updated `@aneuhold/core-ts-lib` to `^2.4.12` and `@aneuhold/core-ts-api-lib` to `^4.0.5`.
+- `TranslationSource` is now defined in a `types.ts` file in the TranslationService folder. It is still exported from the package.
 
 ## 🔖 [3.1.29] (2026-11-21)
 

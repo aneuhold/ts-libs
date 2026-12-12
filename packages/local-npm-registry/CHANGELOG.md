@@ -7,13 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## 🔖 [1.0.5] (2026-12-12)
 
-### ✅ Added
-
 ### 🏗️ Changed
 
-### 🩹 Fixed
-
-### 🔥 Removed
+- Upgraded `@aneuhold/eslint-config` to `^3.1.0` and updated `@aneuhold/core-ts-lib` to `^2.4.12`.
 
 ## 🔖 [1.0.4] (2026-11-11)
 

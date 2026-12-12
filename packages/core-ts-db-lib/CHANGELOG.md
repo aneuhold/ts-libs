@@ -7,13 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## 🔖 [5.1.3] (2026-12-12)
 
-### ✅ Added
-
 ### 🏗️ Changed
 
-### 🩹 Fixed
-
-### 🔥 Removed
+- Upgraded `@aneuhold/eslint-config` to `^3.1.0` and updated `@aneuhold/core-ts-lib` to `^2.4.12`.
+- `DocumentMap` and `DocumentOperations` are now defined in `BaseDocument.ts` instead of `Document.service.ts`. `DocumentMap` is still exported from the package.
+- `DashboardTaskFilterAndSortResult` is now defined in a Task service `types.ts` file. It is still exported from the package.
 
 ## 🔖 [5.1.2] (2026-11-21)
 
