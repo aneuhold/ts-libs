@@ -10,7 +10,7 @@ import type { WorkoutSession } from '../../../documents/workout/WorkoutSession.j
 import type { WorkoutSessionExercise } from '../../../documents/workout/WorkoutSessionExercise.js';
 import type { WorkoutSet } from '../../../documents/workout/WorkoutSet.js';
 import type { WorkoutMesocyclePlanningSettings } from '../../../embedded-types/workout/MesocyclePlanningSettings.js';
-import type { DocumentOperations } from '../../Document.service.js';
+import type { DocumentOperations } from '../../../documents/BaseDocument.js';
 import WorkoutMicrocycleService from '../Microcycle/WorkoutMicrocycle.service.js';
 import WorkoutSessionExerciseService from '../SessionExercise/WorkoutSessionExercise.service.js';
 import WorkoutMesocyclePlanContext from './WorkoutMesocyclePlanContext.js';

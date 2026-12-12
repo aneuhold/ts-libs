@@ -11,6 +11,33 @@ export default class DashboardNonogramKatanaUpgradeValidator extends IValidator<
     super(NonogramKatanaUpgradeSchema, NonogramKatanaUpgradeSchema.partial());
   }
 
+  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
+    const upgradeRepo = DashboardNonogramKatanaUpgradeRepository.getRepo();
+    const allUpgrades = await upgradeRepo.getAll();
+    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
+
+    await this.runStandardValidationForRepository({
+      dryRun,
+      docName: 'Nonogram Katana Upgrade',
+      allDocs: allUpgrades,
+      shouldDelete: (upgrade: NonogramKatanaUpgrade) => {
+        if (!allUserIds[upgrade.userId]) {
+          DR.logger.error(
+            `Nonogram Katana Upgrade with ID: ${upgrade._id} has no valid associated user.`
+          );
+          return true;
+        }
+        return false;
+      },
+      deletionFunction: async (docIdsToDelete: UUID[]) => {
+        await upgradeRepo.deleteList(docIdsToDelete);
+      },
+      updateFunction: async (docsToUpdate: NonogramKatanaUpgrade[]) => {
+        await upgradeRepo.updateMany(docsToUpdate);
+      }
+    });
+  }
+
   protected async validateNewObjectBusinessLogic(newUpgrade: NonogramKatanaUpgrade): Promise<void> {
     // Check if the item already exists for the user
     const upgradeRepo = DashboardNonogramKatanaUpgradeRepository.getRepo();
@@ -39,32 +66,5 @@ export default class DashboardNonogramKatanaUpgradeValidator extends IValidator<
       ErrorUtils.throwError(`No _id defined for NonogramKatanaUpgrade update.`, updatedUpgrade);
     }
     return Promise.resolve();
-  }
-
-  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
-    const upgradeRepo = DashboardNonogramKatanaUpgradeRepository.getRepo();
-    const allUpgrades = await upgradeRepo.getAll();
-    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
-
-    await this.runStandardValidationForRepository({
-      dryRun,
-      docName: 'Nonogram Katana Upgrade',
-      allDocs: allUpgrades,
-      shouldDelete: (upgrade: NonogramKatanaUpgrade) => {
-        if (!allUserIds[upgrade.userId]) {
-          DR.logger.error(
-            `Nonogram Katana Upgrade with ID: ${upgrade._id} has no valid associated user.`
-          );
-          return true;
-        }
-        return false;
-      },
-      deletionFunction: async (docIdsToDelete: UUID[]) => {
-        await upgradeRepo.deleteList(docIdsToDelete);
-      },
-      updateFunction: async (docsToUpdate: NonogramKatanaUpgrade[]) => {
-        await upgradeRepo.updateMany(docsToUpdate);
-      }
-    });
   }
 }

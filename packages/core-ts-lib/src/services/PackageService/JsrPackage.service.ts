@@ -7,7 +7,7 @@ import type { PackageJson } from '../../types/PackageJson.js';
 import { isPackageJson } from '../../types/PackageJson.js';
 import ErrorUtils from '../../utils/ErrorUtils.js';
 import JsonUtils from '../../utils/JsonUtils.js';
-import { DR } from '../DependencyRegistry.js';
+import { DR } from '../DR.js';
 import DependencyService from '../Dependency.service.js';
 import FileSystemService from '../FileSystemService/FileSystem.service.js';
 import PackageServiceUtils from './PackageServiceUtils.js';

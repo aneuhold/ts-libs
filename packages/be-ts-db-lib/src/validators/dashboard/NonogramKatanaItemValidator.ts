@@ -11,6 +11,33 @@ export default class DashboardNonogramKatanaItemValidator extends IValidator<Non
     super(NonogramKatanaItemSchema, NonogramKatanaItemSchema.partial());
   }
 
+  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
+    const itemRepo = DashboardNonogramKatanaItemRepository.getRepo();
+    const allItems = await itemRepo.getAll();
+    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
+
+    await this.runStandardValidationForRepository({
+      dryRun,
+      docName: 'Nonogram Katana Item',
+      allDocs: allItems,
+      shouldDelete: (item: NonogramKatanaItem) => {
+        if (!allUserIds[item.userId]) {
+          DR.logger.error(
+            `Nonogram Katana Item with ID: ${item._id} has no valid associated user.`
+          );
+          return true;
+        }
+        return false;
+      },
+      deletionFunction: async (docIdsToDelete: UUID[]) => {
+        await itemRepo.deleteList(docIdsToDelete);
+      },
+      updateFunction: async (docsToUpdate: NonogramKatanaItem[]) => {
+        await itemRepo.updateMany(docsToUpdate);
+      }
+    });
+  }
+
   protected async validateNewObjectBusinessLogic(newItem: NonogramKatanaItem): Promise<void> {
     // Check if the item already exists for the user
     const itemRepo = DashboardNonogramKatanaItemRepository.getRepo();
@@ -39,32 +66,5 @@ export default class DashboardNonogramKatanaItemValidator extends IValidator<Non
       ErrorUtils.throwError(`No _id defined for NonogramKatanaItem update.`, updatedItem);
     }
     return Promise.resolve();
-  }
-
-  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
-    const itemRepo = DashboardNonogramKatanaItemRepository.getRepo();
-    const allItems = await itemRepo.getAll();
-    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
-
-    await this.runStandardValidationForRepository({
-      dryRun,
-      docName: 'Nonogram Katana Item',
-      allDocs: allItems,
-      shouldDelete: (item: NonogramKatanaItem) => {
-        if (!allUserIds[item.userId]) {
-          DR.logger.error(
-            `Nonogram Katana Item with ID: ${item._id} has no valid associated user.`
-          );
-          return true;
-        }
-        return false;
-      },
-      deletionFunction: async (docIdsToDelete: UUID[]) => {
-        await itemRepo.deleteList(docIdsToDelete);
-      },
-      updateFunction: async (docsToUpdate: NonogramKatanaItem[]) => {
-        await itemRepo.updateMany(docsToUpdate);
-      }
-    });
   }
 }

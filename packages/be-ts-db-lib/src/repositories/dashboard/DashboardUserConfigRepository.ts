@@ -2,7 +2,7 @@ import type { DashboardUserConfig, User } from '@aneuhold/core-ts-db-lib';
 import { DashboardUserConfig_docType, DashboardUserConfigSchema } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { AnyBulkWriteOperation, BulkWriteResult, UpdateResult } from 'mongodb';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import CleanDocument from '../../util/DocumentCleaner.js';
 import DashboardUserConfigValidator from '../../validators/dashboard/UserConfigValidator.js';
@@ -52,8 +52,6 @@ export default class DashboardUserConfigRepository extends DashboardBaseWithUser
       }
     };
   }
-
-  protected setupSubscribers(): void {}
 
   /**
    * Gets the singleton instance of the {@link DashboardUserConfigRepository}.
@@ -184,6 +182,44 @@ export default class DashboardUserConfigRepository extends DashboardBaseWithUser
   }
 
   /**
+   * Deletes a user config and removes the user from collaborators lists.
+   *
+   * @param userId - The user ID to delete config for.
+   * @param meta - Tracks database operation metadata for a single request.
+   */
+  async deleteConfigAndCleanupCollaborators(
+    userId: UUID,
+    meta?: DbOperationMetaData
+  ): Promise<void> {
+    await this.deleteConfigsAndCleanupCollaborators([userId], meta);
+  }
+
+  /**
+   * Deletes user configs and removes the users from collaborators lists.
+   *
+   * @param userIds - The user IDs to delete configs for.
+   * @param meta - Tracks database operation metadata for a single request.
+   */
+  async deleteConfigsAndCleanupCollaborators(
+    userIds: UUID[],
+    meta?: DbOperationMetaData
+  ): Promise<void> {
+    const collection = await this.getCollection();
+
+    await Promise.all([
+      // Delete the configs
+      this.deleteAllForUsers(userIds, meta),
+      // Remove users from collaborators lists
+      collection.updateMany(
+        { collaborators: { $in: userIds }, docType: DashboardUserConfig_docType },
+        { $pull: { collaborators: { $in: userIds } } }
+      )
+    ]);
+  }
+
+  protected setupSubscribers(): void {}
+
+  /**
    * Adds the user of each new config to the collaborators list of every
    * collaborator on that config.
    *
@@ -258,41 +294,5 @@ export default class DashboardUserConfigRepository extends DashboardBaseWithUser
       const collection = await this.getCollection();
       await collection.bulkWrite(bulkOps);
     }
-  }
-
-  /**
-   * Deletes a user config and removes the user from collaborators lists.
-   *
-   * @param userId - The user ID to delete config for.
-   * @param meta - Tracks database operation metadata for a single request.
-   */
-  async deleteConfigAndCleanupCollaborators(
-    userId: UUID,
-    meta?: DbOperationMetaData
-  ): Promise<void> {
-    await this.deleteConfigsAndCleanupCollaborators([userId], meta);
-  }
-
-  /**
-   * Deletes user configs and removes the users from collaborators lists.
-   *
-   * @param userIds - The user IDs to delete configs for.
-   * @param meta - Tracks database operation metadata for a single request.
-   */
-  async deleteConfigsAndCleanupCollaborators(
-    userIds: UUID[],
-    meta?: DbOperationMetaData
-  ): Promise<void> {
-    const collection = await this.getCollection();
-
-    await Promise.all([
-      // Delete the configs
-      this.deleteAllForUsers(userIds, meta),
-      // Remove users from collaborators lists
-      collection.updateMany(
-        { collaborators: { $in: userIds }, docType: DashboardUserConfig_docType },
-        { $pull: { collaborators: { $in: userIds } } }
-      )
-    ]);
   }
 }

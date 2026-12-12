@@ -1,7 +1,7 @@
 import type { User, WorkoutSessionExercise, WorkoutSet } from '@aneuhold/core-ts-db-lib';
 import { WorkoutSet_docType } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import WorkoutSetValidator from '../../validators/workout/SetValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
@@ -40,7 +40,12 @@ export default class WorkoutSetRepository extends WorkoutBaseWithUserIdRepositor
     };
   }
 
-  protected setupSubscribers(): void {}
+  public static getRepo(): WorkoutSetRepository {
+    if (!WorkoutSetRepository.#singletonInstance) {
+      WorkoutSetRepository.#singletonInstance = new WorkoutSetRepository();
+    }
+    return WorkoutSetRepository.#singletonInstance;
+  }
 
   /**
    * Deletes all sets for a specific session exercise.
@@ -80,10 +85,5 @@ export default class WorkoutSetRepository extends WorkoutBaseWithUserIdRepositor
     }
   }
 
-  public static getRepo(): WorkoutSetRepository {
-    if (!WorkoutSetRepository.#singletonInstance) {
-      WorkoutSetRepository.#singletonInstance = new WorkoutSetRepository();
-    }
-    return WorkoutSetRepository.#singletonInstance;
-  }
+  protected setupSubscribers(): void {}
 }

@@ -1,7 +1,7 @@
 import type { User, WorkoutMicrocycle, WorkoutSession } from '@aneuhold/core-ts-db-lib';
 import { WorkoutSession_docType } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import WorkoutSessionValidator from '../../validators/workout/SessionValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
@@ -41,8 +41,11 @@ export default class WorkoutSessionRepository extends WorkoutBaseWithUserIdRepos
     };
   }
 
-  protected setupSubscribers(): void {
-    this.subscribeToChanges(WorkoutSessionExerciseRepository.getListenersForSessionRepo());
+  public static getRepo(): WorkoutSessionRepository {
+    if (!WorkoutSessionRepository.#singletonInstance) {
+      WorkoutSessionRepository.#singletonInstance = new WorkoutSessionRepository();
+    }
+    return WorkoutSessionRepository.#singletonInstance;
   }
 
   /**
@@ -77,10 +80,7 @@ export default class WorkoutSessionRepository extends WorkoutBaseWithUserIdRepos
     }
   }
 
-  public static getRepo(): WorkoutSessionRepository {
-    if (!WorkoutSessionRepository.#singletonInstance) {
-      WorkoutSessionRepository.#singletonInstance = new WorkoutSessionRepository();
-    }
-    return WorkoutSessionRepository.#singletonInstance;
+  protected setupSubscribers(): void {
+    this.subscribeToChanges(WorkoutSessionExerciseRepository.getListenersForSessionRepo());
   }
 }
