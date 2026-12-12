@@ -1,19 +1,7 @@
 import type { UUID } from 'crypto';
 import type { DashboardTaskMap } from '../../../documents/dashboard/Task.js';
 import type { DashboardTaskListFilterSettings } from '../../../embedded-types/dashboard/task/FilterSettings.js';
-
-export type DashboardTaskFilterResult = {
-  /**
-   * The IDs of the tasks that satisfy the filter settings.
-   */
-  resultIds: UUID[];
-  /**
-   * The IDs of the tasks that were filtered, but still apply to the same
-   * category. Does not include tasks that were filtered because of grand
-   * children tasks.
-   */
-  removedIds: UUID[];
-};
+import type { DashboardTaskFilterResult } from './types.js';
 
 /**
  * A service responsible for filtering tasks based on provided settings.

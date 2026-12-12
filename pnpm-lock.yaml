@@ -167,8 +167,8 @@ importers:
   .:
     devDependencies:
       '@aneuhold/eslint-config':
-        specifier: ^3.0.3
-        version: 3.0.3(@angular/cli@21.0.3(@types/node@24.13.3)(supports-color@5.5.0))(@types/eslint@9.6.1)(eslint@10.8.0(jiti@2.4.2)(supports-color@5.5.0))(prettier@3.9.6)(supports-color@5.5.0)(svelte@5.28.2)(typescript@6.0.3)
+        specifier: ^3.1.0
+        version: 3.1.0(@angular/cli@21.0.3(@types/node@24.13.3)(supports-color@5.5.0))(@types/eslint@9.6.1)(eslint@10.8.0(jiti@2.4.2)(supports-color@5.5.0))(prettier@3.9.6)(supports-color@5.5.0)(svelte@5.28.2)(typescript@6.0.3)
       '@aneuhold/robot-instructions':
         specifier: ^0.3.0
         version: 0.3.0
@@ -570,8 +570,8 @@ packages:
   '@aneuhold/core-ts-lib@2.4.8':
     resolution: {integrity: sha512-itc+ae1R/qqPOwGODR+bDd/+EePABxY6DlnHcdbwoUg+1XUVuude3quVoIUlGSJH5ANX6NtpA6oUMPSCZN5hRg==}
 
-  '@aneuhold/eslint-config@3.0.3':
-    resolution: {integrity: sha512-jfjaXO5iC4VZGDtCKTBm1hHf6dn2nNeqa+aHe6o7sUo81+tQXnIlv65S3PScGwh2VIDCAaj8ACpPO11vu/sLLQ==}
+  '@aneuhold/eslint-config@3.1.0':
+    resolution: {integrity: sha512-RJ0BnMnyIfVgVqcNrJVG7rh3SGiRftTbrLpY2FnhNZHfG8SdIgcoD/6EuJBy5MKUSfONVF9LYoed3FcBYt93XQ==}
     peerDependencies:
       eslint: '>= 10.2.1'
       prettier: '>= 3.8.3'
@@ -5684,7 +5684,7 @@ snapshots:
 
   '@aneuhold/core-ts-lib@2.4.8': {}
 
-  '@aneuhold/eslint-config@3.0.3(@angular/cli@21.0.3(@types/node@24.13.3)(supports-color@5.5.0))(@types/eslint@9.6.1)(eslint@10.8.0(jiti@2.4.2)(supports-color@5.5.0))(prettier@3.9.6)(supports-color@5.5.0)(svelte@5.28.2)(typescript@6.0.3)':
+  '@aneuhold/eslint-config@3.1.0(@angular/cli@21.0.3(@types/node@24.13.3)(supports-color@5.5.0))(@types/eslint@9.6.1)(eslint@10.8.0(jiti@2.4.2)(supports-color@5.5.0))(prettier@3.9.6)(supports-color@5.5.0)(svelte@5.28.2)(typescript@6.0.3)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.8.0(jiti@2.4.2)(supports-color@5.5.0))
       '@next/eslint-plugin-next': 16.3.4(eslint@10.8.0(jiti@2.4.2)(supports-color@5.5.0))

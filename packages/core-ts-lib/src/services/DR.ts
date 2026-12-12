@@ -1,13 +1,14 @@
 import type { ILogger } from '../interfaces/ILogger.js';
 import type { ITracer } from '../interfaces/ITracer.js';
-import { NoopTracer } from '../interfaces/ITracer.js';
 import ConsoleLogger from '../utils/ConsoleLogger.js';
+import NoopTracer from '../utils/NoopTracer.js';
 
 /**
- * A simple static registry for managing singleton service instances like loggers and tracers.
- * Provides a central point for accessing shared services throughout an application.
+ * DR (Dependency Registry): a simple static registry for managing singleton service instances
+ * like loggers and tracers. Provides a central point for accessing shared services throughout an
+ * application.
  */
-export class DependencyRegistry {
+export class DR {
   // Initialize with concrete defaults
   static #loggerInstance: ILogger = new ConsoleLogger();
   static #tracerInstance: ITracer = new NoopTracer();
@@ -52,8 +53,3 @@ export class DependencyRegistry {
     return this.#tracerInstance;
   }
 }
-
-/**
- * Alias for DependencyRegistry for more succinct usage.
- */
-export const DR = DependencyRegistry;

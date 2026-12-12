@@ -2,8 +2,6 @@ import { DR } from '@aneuhold/core-ts-lib';
 import 'dotenv/config';
 import { Octokit } from 'octokit';
 
-export type ConfigEnv = 'local' | 'dev' | 'prod';
-
 /**
  * A class which can be used to interact with GitHub.
  */
