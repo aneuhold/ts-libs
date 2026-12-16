@@ -1,5 +1,5 @@
 import { VersionType } from '../../types/VersionType.js';
-import { DR } from '../DependencyRegistry.js';
+import { DR } from '../DR.js';
 import JsrPackageService from './JsrPackage.service.js';
 import NpmPackageService from './NpmPackage.service.js';
 import PackageServiceUtils from './PackageServiceUtils.js';

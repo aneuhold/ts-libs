@@ -3,9 +3,7 @@ import 'dotenv/config';
 import { parse } from 'jsonc-parser';
 import GitHubService from '../GitHub.service.js';
 import type Config from './ConfigDefinition.js';
-import { ConfigSchema } from './ConfigDefinition.js';
-
-export type ConfigEnv = 'local' | 'dev' | 'prod';
+import { type ConfigEnv, ConfigSchema } from './ConfigDefinition.js';
 
 /**
  * Service for managing configuration settings.

@@ -1,6 +1,6 @@
 import type { User, WorkoutEquipmentType } from '@aneuhold/core-ts-db-lib';
 import { WorkoutEquipmentType_docType } from '@aneuhold/core-ts-db-lib';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import WorkoutEquipmentTypeValidator from '../../validators/workout/EquipmentTypeValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
 
@@ -26,8 +26,6 @@ export default class WorkoutEquipmentTypeRepository extends WorkoutBaseWithUserI
     };
   }
 
-  protected setupSubscribers(): void {}
-
   /**
    * Gets the singleton instance of the {@link WorkoutEquipmentTypeRepository}.
    */
@@ -37,4 +35,6 @@ export default class WorkoutEquipmentTypeRepository extends WorkoutBaseWithUserI
     }
     return WorkoutEquipmentTypeRepository.#singletonInstance;
   }
+
+  protected setupSubscribers(): void {}
 }

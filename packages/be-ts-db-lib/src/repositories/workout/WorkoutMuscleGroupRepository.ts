@@ -13,7 +13,7 @@ import {
   WorkoutSessionExercise_docType
 } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import WorkoutMuscleGroupValidator from '../../validators/workout/MuscleGroupValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
 
@@ -41,8 +41,6 @@ export default class WorkoutMuscleGroupRepository extends WorkoutBaseWithUserIdR
       }
     };
   }
-
-  protected setupSubscribers(): void {}
 
   /**
    * Gets the singleton instance of the {@link WorkoutMuscleGroupRepository}.
@@ -327,4 +325,6 @@ export default class WorkoutMuscleGroupRepository extends WorkoutBaseWithUserIdR
       });
     });
   }
+
+  protected setupSubscribers(): void {}
 }

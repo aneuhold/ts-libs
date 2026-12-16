@@ -19,7 +19,7 @@ import {
 } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { Document } from 'mongodb';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import WorkoutExerciseValidator from '../../validators/workout/ExerciseValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
 import WorkoutExerciseCalibrationRepository from './WorkoutExerciseCalibrationRepository.js';
@@ -44,10 +44,6 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
         await exerciseRepo.deleteAllForUsers(userIds, meta);
       }
     };
-  }
-
-  protected setupSubscribers(): void {
-    this.subscribeToChanges(WorkoutExerciseCalibrationRepository.getListenersForExerciseRepo());
   }
 
   public static getRepo(): WorkoutExerciseRepository {
@@ -290,5 +286,9 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
         lastAccumulationSessionSets: lastAccumulationRow?._lastSessionSetsArr
       });
     });
+  }
+
+  protected setupSubscribers(): void {
+    this.subscribeToChanges(WorkoutExerciseCalibrationRepository.getListenersForExerciseRepo());
   }
 }

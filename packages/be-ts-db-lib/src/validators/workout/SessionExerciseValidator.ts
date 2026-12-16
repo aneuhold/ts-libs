@@ -14,6 +14,47 @@ export default class WorkoutSessionExerciseValidator extends IValidator<WorkoutS
     super(WorkoutSessionExerciseSchema, WorkoutSessionExerciseSchema.partial());
   }
 
+  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
+    const sessionExerciseRepo = WorkoutSessionExerciseRepository.getRepo();
+    const allSessionExercises = await sessionExerciseRepo.getAll();
+    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
+    const allSessionIds = await WorkoutSessionRepository.getRepo().getAllIdsAsHash();
+    const allExerciseIds = await WorkoutExerciseRepository.getRepo().getAllIdsAsHash();
+
+    await this.runStandardValidationForRepository({
+      dryRun,
+      docName: 'Workout Session Exercise',
+      allDocs: allSessionExercises,
+      shouldDelete: (sessionExercise: WorkoutSessionExercise) => {
+        if (!allUserIds[sessionExercise.userId]) {
+          DR.logger.error(
+            `Workout Session Exercise with ID: ${sessionExercise._id} has no valid associated user.`
+          );
+          return true;
+        }
+        if (!allSessionIds[sessionExercise.workoutSessionId]) {
+          DR.logger.error(
+            `Workout Session Exercise with ID: ${sessionExercise._id} has no valid associated session.`
+          );
+          return true;
+        }
+        if (!allExerciseIds[sessionExercise.workoutExerciseId]) {
+          DR.logger.error(
+            `Workout Session Exercise with ID: ${sessionExercise._id} references non-existent exercise: ${sessionExercise.workoutExerciseId}.`
+          );
+          return true;
+        }
+        return false;
+      },
+      deletionFunction: async (docIdsToDelete: UUID[]) => {
+        await sessionExerciseRepo.deleteList(docIdsToDelete);
+      },
+      updateFunction: async (docsToUpdate: WorkoutSessionExercise[]) => {
+        await sessionExerciseRepo.updateMany(docsToUpdate);
+      }
+    });
+  }
+
   protected async validateNewObjectBusinessLogic(
     newSessionExercise: WorkoutSessionExercise,
     meta?: DbOperationMetaData
@@ -88,46 +129,5 @@ export default class WorkoutSessionExerciseValidator extends IValidator<WorkoutS
     if (errors.length > 0) {
       ErrorUtils.throwErrorList(errors, updatedSessionExercise);
     }
-  }
-
-  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
-    const sessionExerciseRepo = WorkoutSessionExerciseRepository.getRepo();
-    const allSessionExercises = await sessionExerciseRepo.getAll();
-    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
-    const allSessionIds = await WorkoutSessionRepository.getRepo().getAllIdsAsHash();
-    const allExerciseIds = await WorkoutExerciseRepository.getRepo().getAllIdsAsHash();
-
-    await this.runStandardValidationForRepository({
-      dryRun,
-      docName: 'Workout Session Exercise',
-      allDocs: allSessionExercises,
-      shouldDelete: (sessionExercise: WorkoutSessionExercise) => {
-        if (!allUserIds[sessionExercise.userId]) {
-          DR.logger.error(
-            `Workout Session Exercise with ID: ${sessionExercise._id} has no valid associated user.`
-          );
-          return true;
-        }
-        if (!allSessionIds[sessionExercise.workoutSessionId]) {
-          DR.logger.error(
-            `Workout Session Exercise with ID: ${sessionExercise._id} has no valid associated session.`
-          );
-          return true;
-        }
-        if (!allExerciseIds[sessionExercise.workoutExerciseId]) {
-          DR.logger.error(
-            `Workout Session Exercise with ID: ${sessionExercise._id} references non-existent exercise: ${sessionExercise.workoutExerciseId}.`
-          );
-          return true;
-        }
-        return false;
-      },
-      deletionFunction: async (docIdsToDelete: UUID[]) => {
-        await sessionExerciseRepo.deleteList(docIdsToDelete);
-      },
-      updateFunction: async (docsToUpdate: WorkoutSessionExercise[]) => {
-        await sessionExerciseRepo.updateMany(docsToUpdate);
-      }
-    });
   }
 }

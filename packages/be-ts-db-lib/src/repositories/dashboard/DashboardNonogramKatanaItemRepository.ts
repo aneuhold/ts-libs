@@ -1,6 +1,6 @@
 import type { NonogramKatanaItem, User } from '@aneuhold/core-ts-db-lib';
 import { NonogramKatanaItem_docType } from '@aneuhold/core-ts-db-lib';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import DashboardNonogramKatanaItemValidator from '../../validators/dashboard/NonogramKatanaItemValidator.js';
 import DashboardBaseWithUserIdRepository from './DashboardBaseWithUserIdRepository.js';
 
@@ -26,8 +26,6 @@ export default class DashboardNonogramKatanaItemRepository extends DashboardBase
     };
   }
 
-  protected setupSubscribers(): void {}
-
   /**
    * Gets the singleton instance of the {@link DashboardNonogramKatanaItemRepository}.
    */
@@ -38,4 +36,6 @@ export default class DashboardNonogramKatanaItemRepository extends DashboardBase
     }
     return DashboardNonogramKatanaItemRepository.#singletonInstance;
   }
+
+  protected setupSubscribers(): void {}
 }

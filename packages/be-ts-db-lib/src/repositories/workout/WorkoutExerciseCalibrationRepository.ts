@@ -1,7 +1,7 @@
 import type { User, WorkoutExercise, WorkoutExerciseCalibration } from '@aneuhold/core-ts-db-lib';
 import { WorkoutExerciseCalibration_docType } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import WorkoutExerciseCalibrationValidator from '../../validators/workout/ExerciseCalibrationValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
@@ -40,7 +40,13 @@ export default class WorkoutExerciseCalibrationRepository extends WorkoutBaseWit
     };
   }
 
-  protected setupSubscribers(): void {}
+  public static getRepo(): WorkoutExerciseCalibrationRepository {
+    if (!WorkoutExerciseCalibrationRepository.#singletonInstance) {
+      WorkoutExerciseCalibrationRepository.#singletonInstance =
+        new WorkoutExerciseCalibrationRepository();
+    }
+    return WorkoutExerciseCalibrationRepository.#singletonInstance;
+  }
 
   /**
    * Deletes all calibrations for a specific exercise.
@@ -74,11 +80,5 @@ export default class WorkoutExerciseCalibrationRepository extends WorkoutBaseWit
     }
   }
 
-  public static getRepo(): WorkoutExerciseCalibrationRepository {
-    if (!WorkoutExerciseCalibrationRepository.#singletonInstance) {
-      WorkoutExerciseCalibrationRepository.#singletonInstance =
-        new WorkoutExerciseCalibrationRepository();
-    }
-    return WorkoutExerciseCalibrationRepository.#singletonInstance;
-  }
+  protected setupSubscribers(): void {}
 }

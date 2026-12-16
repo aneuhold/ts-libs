@@ -1,7 +1,7 @@
 import type { User, WorkoutUserConfig } from '@aneuhold/core-ts-db-lib';
 import { WorkoutUserConfig_docType, WorkoutUserConfigSchema } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
-import type { RepoListeners } from '../../services/RepoSubscription.service.js';
+import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
 import WorkoutUserConfigValidator from '../../validators/workout/UserConfigValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
 
@@ -43,8 +43,6 @@ export default class WorkoutUserConfigRepository extends WorkoutBaseWithUserIdRe
     };
   }
 
-  protected setupSubscribers(): void {}
-
   /**
    * Gets the singleton instance of the {@link WorkoutUserConfigRepository}.
    */
@@ -64,4 +62,6 @@ export default class WorkoutUserConfigRepository extends WorkoutBaseWithUserIdRe
     const collection = await this.getCollection();
     return collection.findOne(this.getFilterWithDefault({ userId }));
   }
+
+  protected setupSubscribers(): void {}
 }

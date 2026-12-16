@@ -11,47 +11,6 @@ export default class DashboardTaskValidator extends IValidator<DashboardTask> {
     super(DashboardTaskSchema, DashboardTaskSchema.partial());
   }
 
-  protected async validateNewObjectBusinessLogic(newTask: DashboardTask): Promise<void> {
-    const errors: string[] = [];
-    // Check if the user exists, and any shared users exist
-    const userRepo = UserRepository.getRepo();
-    const userIds = [newTask.userId, ...newTask.sharedWith];
-    const usersFound = await userRepo.getList(userIds);
-    if (usersFound.length !== userIds.length) {
-      errors.push(
-        `Not all users exist. Found: ${usersFound.length}, expected: ${
-          userIds.length
-        }. List searched was: ${JSON.stringify(userIds)}.`
-      );
-    }
-    // Do not check if it has a parent, becuase multiple could be inserted at
-    // once and the parent may not exist yet.
-    if (errors.length > 0) {
-      ErrorUtils.throwErrorList(errors, newTask);
-    }
-  }
-
-  protected async validateUpdateObjectBusinessLogic(
-    updatedTask: Partial<DashboardTask>
-  ): Promise<void> {
-    const errors: string[] = [];
-    // Check if an id is defined
-    if (!updatedTask._id) {
-      errors.push(`No _id defined for DashboardTask update.`);
-    }
-    if (updatedTask.parentTaskId) {
-      const parentTask = await DashboardTaskRepository.getRepo().get({
-        _id: updatedTask.parentTaskId
-      });
-      if (!parentTask) {
-        errors.push(`Parent task with ID: ${updatedTask.parentTaskId} does not exist.`);
-      }
-    }
-    if (errors.length > 0) {
-      ErrorUtils.throwErrorList(errors, updatedTask);
-    }
-  }
-
   async validateRepositoryInDb(dryRun: boolean): Promise<void> {
     const taskRepo = DashboardTaskRepository.getRepo();
     const allTasks = await taskRepo.getAll();
@@ -103,5 +62,46 @@ export default class DashboardTaskValidator extends IValidator<DashboardTask> {
         await taskRepo.updateMany(docsToUpdate);
       }
     });
+  }
+
+  protected async validateNewObjectBusinessLogic(newTask: DashboardTask): Promise<void> {
+    const errors: string[] = [];
+    // Check if the user exists, and any shared users exist
+    const userRepo = UserRepository.getRepo();
+    const userIds = [newTask.userId, ...newTask.sharedWith];
+    const usersFound = await userRepo.getList(userIds);
+    if (usersFound.length !== userIds.length) {
+      errors.push(
+        `Not all users exist. Found: ${usersFound.length}, expected: ${
+          userIds.length
+        }. List searched was: ${JSON.stringify(userIds)}.`
+      );
+    }
+    // Do not check if it has a parent, becuase multiple could be inserted at
+    // once and the parent may not exist yet.
+    if (errors.length > 0) {
+      ErrorUtils.throwErrorList(errors, newTask);
+    }
+  }
+
+  protected async validateUpdateObjectBusinessLogic(
+    updatedTask: Partial<DashboardTask>
+  ): Promise<void> {
+    const errors: string[] = [];
+    // Check if an id is defined
+    if (!updatedTask._id) {
+      errors.push(`No _id defined for DashboardTask update.`);
+    }
+    if (updatedTask.parentTaskId) {
+      const parentTask = await DashboardTaskRepository.getRepo().get({
+        _id: updatedTask.parentTaskId
+      });
+      if (!parentTask) {
+        errors.push(`Parent task with ID: ${updatedTask.parentTaskId} does not exist.`);
+      }
+    }
+    if (errors.length > 0) {
+      ErrorUtils.throwErrorList(errors, updatedTask);
+    }
   }
 }

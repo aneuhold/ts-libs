@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## 🔖 [3.1.30] (2026-12-12)
+
+### 🏗️ Changed
+
+- Upgraded `@aneuhold/eslint-config` to `^3.1.0` and updated `@aneuhold/core-ts-lib` to `^2.4.12` and `@aneuhold/core-ts-api-lib` to `^4.0.5`.
+- `TranslationSource` is now defined in a `types.ts` file in the TranslationService folder. It is still exported from the package.
+
 ## 🔖 [3.1.29] (2026-11-21)
 
 ### 🏗️ Changed
@@ -413,6 +420,7 @@ No direct code changes; version bump for compatibility with new major versions o
 - Updated workflow permissions to allow repository write access
 
 <!-- Link References -->
+[3.1.30]: https://github.com/aneuhold/ts-libs/compare/be-ts-lib-v3.1.29...be-ts-lib-v3.1.30
 [3.1.29]: https://github.com/aneuhold/ts-libs/compare/be-ts-lib-v3.1.28...be-ts-lib-v3.1.29
 [3.1.28]: https://github.com/aneuhold/ts-libs/compare/be-ts-lib-v3.1.27...be-ts-lib-v3.1.28
 [3.1.27]: https://github.com/aneuhold/ts-libs/compare/be-ts-lib-v3.1.26...be-ts-lib-v3.1.27

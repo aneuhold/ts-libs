@@ -4,12 +4,6 @@ import type { UUID } from 'crypto';
 import type { ZodType } from 'zod';
 import type DbOperationMetaData from '../util/DbOperationMetaData.js';
 
-export enum ObjectSchemaState {
-  Valid,
-  InvalidAndCorrectable,
-  InvalidAndUncorrectable
-}
-
 /**
  * Base validator class for document validation.
  * Handles both Zod schema validation and business logic validation.

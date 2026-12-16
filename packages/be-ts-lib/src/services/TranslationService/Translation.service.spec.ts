@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import TranslationService, { TranslationSource } from './Translation.service.js';
+import TranslationService from './Translation.service.js';
+import { TranslationSource } from './types.js';
 
 describe('TranslationService', () => {
   describe('getTranslations', () => {

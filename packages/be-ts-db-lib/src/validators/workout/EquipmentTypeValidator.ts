@@ -11,22 +11,6 @@ export default class WorkoutEquipmentTypeValidator extends IValidator<WorkoutEqu
     super(WorkoutEquipmentTypeSchema, WorkoutEquipmentTypeSchema.partial());
   }
 
-  protected validateNewObjectBusinessLogic(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  protected validateUpdateObjectBusinessLogic(
-    updatedEquipmentType: Partial<WorkoutEquipmentType>
-  ): Promise<void> {
-    if (!updatedEquipmentType._id) {
-      ErrorUtils.throwError(
-        'No _id defined for WorkoutEquipmentType update.',
-        updatedEquipmentType
-      );
-    }
-    return Promise.resolve();
-  }
-
   async validateRepositoryInDb(dryRun: boolean): Promise<void> {
     const equipmentTypeRepo = WorkoutEquipmentTypeRepository.getRepo();
     const allEquipmentTypes = await equipmentTypeRepo.getAll();
@@ -52,5 +36,21 @@ export default class WorkoutEquipmentTypeValidator extends IValidator<WorkoutEqu
         await equipmentTypeRepo.updateMany(docsToUpdate);
       }
     });
+  }
+
+  protected validateNewObjectBusinessLogic(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  protected validateUpdateObjectBusinessLogic(
+    updatedEquipmentType: Partial<WorkoutEquipmentType>
+  ): Promise<void> {
+    if (!updatedEquipmentType._id) {
+      ErrorUtils.throwError(
+        'No _id defined for WorkoutEquipmentType update.',
+        updatedEquipmentType
+      );
+    }
+    return Promise.resolve();
   }
 }

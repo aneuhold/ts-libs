@@ -49,6 +49,43 @@ export default class ConsoleLogger implements ILogger {
   }
 
   /**
+   * Static version of {@link ConsoleLogger.prototype.info}. Logs using a default instance.
+   *
+   * @param msg - The message to log.
+   * @param skipNewline - If true, the message will be logged without a newline.
+   */
+  static info(msg: string, skipNewline?: boolean): void {
+    new ConsoleLogger().info(msg, skipNewline);
+  }
+
+  /**
+   * Static version of {@link ConsoleLogger.prototype.success}. Logs using a default instance.
+   *
+   * @param msg - The message to log.
+   */
+  static success(msg: string): void {
+    new ConsoleLogger().success(msg);
+  }
+
+  /**
+   * Static version of {@link ConsoleLogger.prototype.warn}. Logs using a default instance.
+   *
+   * @param msg - The message to log.
+   */
+  static warn(msg: string): void {
+    new ConsoleLogger().warn(msg);
+  }
+
+  /**
+   * Static version of {@link ConsoleLogger.prototype.error}. Logs using a default instance.
+   *
+   * @param msg - The message to log.
+   */
+  static error(msg: string): void {
+    new ConsoleLogger().error(msg);
+  }
+
+  /**
    * Logs info to the console. Prepends `ℹ️` to each message.
    * Respects the instance's `logOnlyIfVerbose` setting and the global `verboseLoggingEnabled` flag.
    *
@@ -73,16 +110,6 @@ export default class ConsoleLogger implements ILogger {
   }
 
   /**
-   * Static version of {@link ConsoleLogger.prototype.info}. Logs using a default instance.
-   *
-   * @param msg - The message to log.
-   * @param skipNewline - If true, the message will be logged without a newline.
-   */
-  static info(msg: string, skipNewline?: boolean): void {
-    new ConsoleLogger().info(msg, skipNewline);
-  }
-
-  /**
    * Logs a success message to the console. Prepends `✅` to each message.
    * Respects the instance's `logOnlyIfVerbose` setting and the global `verboseLoggingEnabled` flag.
    *
@@ -92,15 +119,6 @@ export default class ConsoleLogger implements ILogger {
     if (this.#shouldLog()) {
       console.log(`✅ ${msg}`);
     }
-  }
-
-  /**
-   * Static version of {@link ConsoleLogger.prototype.success}. Logs using a default instance.
-   *
-   * @param msg - The message to log.
-   */
-  static success(msg: string): void {
-    new ConsoleLogger().success(msg);
   }
 
   /**
@@ -117,15 +135,6 @@ export default class ConsoleLogger implements ILogger {
   }
 
   /**
-   * Static version of {@link ConsoleLogger.prototype.warn}. Logs using a default instance.
-   *
-   * @param msg - The message to log.
-   */
-  static warn(msg: string): void {
-    new ConsoleLogger().warn(msg);
-  }
-
-  /**
    * Logs an error message to the console using `console.error`. Prepends `💀`.
    * Use for potentially execution-stopping errors. See {@link warn} for non-critical issues.
    * Respects the instance's `logOnlyIfVerbose` setting and the global `verboseLoggingEnabled` flag.
@@ -136,15 +145,6 @@ export default class ConsoleLogger implements ILogger {
     if (this.#shouldLog()) {
       console.error(`💀 ${msg}`);
     }
-  }
-
-  /**
-   * Static version of {@link ConsoleLogger.prototype.error}. Logs using a default instance.
-   *
-   * @param msg - The message to log.
-   */
-  static error(msg: string): void {
-    new ConsoleLogger().error(msg);
   }
 
   /**

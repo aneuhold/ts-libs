@@ -28,4 +28,9 @@ export const ConfigSchema = z.object({
  */
 type Config = z.infer<typeof ConfigSchema>;
 
+/**
+ * The environment that configuration is loaded for.
+ */
+export type ConfigEnv = 'local' | 'dev' | 'prod';
+
 export type { Config as default };

@@ -14,6 +14,71 @@ export default class WorkoutExerciseValidator extends IValidator<WorkoutExercise
     super(WorkoutExerciseSchema, WorkoutExerciseSchema.partial());
   }
 
+  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
+    const exerciseRepo = WorkoutExerciseRepository.getRepo();
+    const allExercises = await exerciseRepo.getAll();
+    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
+    const allEquipmentTypeIds = await WorkoutEquipmentTypeRepository.getRepo().getAllIdsAsHash();
+    const allMuscleGroupIds = await WorkoutMuscleGroupRepository.getRepo().getAllIdsAsHash();
+
+    await this.runStandardValidationForRepository({
+      dryRun,
+      docName: 'Workout Exercise',
+      allDocs: allExercises,
+      shouldDelete: (exercise: WorkoutExercise) => {
+        if (!allUserIds[exercise.userId]) {
+          DR.logger.error(
+            `Workout Exercise with ID: ${exercise._id} has no valid associated user.`
+          );
+          return true;
+        }
+        if (!allEquipmentTypeIds[exercise.workoutEquipmentTypeId]) {
+          DR.logger.error(
+            `Workout Exercise with ID: ${exercise._id} references non-existent equipment type: ${exercise.workoutEquipmentTypeId}.`
+          );
+          return true;
+        }
+        return false;
+      },
+      additionalValidation: (exercise: WorkoutExercise) => {
+        const updatedDoc = { ...exercise };
+        const errors: string[] = [];
+
+        // Check primary muscle groups
+        const invalidPrimaryMuscleGroups = exercise.primaryMuscleGroups.filter(
+          (id) => !allMuscleGroupIds[id]
+        );
+        if (invalidPrimaryMuscleGroups.length > 0) {
+          errors.push(`Invalid primary muscle groups: ${invalidPrimaryMuscleGroups.join(', ')}`);
+          updatedDoc.primaryMuscleGroups = exercise.primaryMuscleGroups.filter(
+            (id) => allMuscleGroupIds[id]
+          );
+        }
+
+        // Check secondary muscle groups
+        const invalidSecondaryMuscleGroups = exercise.secondaryMuscleGroups.filter(
+          (id) => !allMuscleGroupIds[id]
+        );
+        if (invalidSecondaryMuscleGroups.length > 0) {
+          errors.push(
+            `Invalid secondary muscle groups: ${invalidSecondaryMuscleGroups.join(', ')}`
+          );
+          updatedDoc.secondaryMuscleGroups = exercise.secondaryMuscleGroups.filter(
+            (id) => allMuscleGroupIds[id]
+          );
+        }
+
+        return { updatedDoc, errors };
+      },
+      deletionFunction: async (docIdsToDelete: UUID[]) => {
+        await exerciseRepo.deleteList(docIdsToDelete);
+      },
+      updateFunction: async (docsToUpdate: WorkoutExercise[]) => {
+        await exerciseRepo.updateMany(docsToUpdate);
+      }
+    });
+  }
+
   protected async validateNewObjectBusinessLogic(
     newExercise: WorkoutExercise,
     meta?: DbOperationMetaData
@@ -111,70 +176,5 @@ export default class WorkoutExerciseValidator extends IValidator<WorkoutExercise
     if (errors.length > 0) {
       ErrorUtils.throwErrorList(errors, updatedExercise);
     }
-  }
-
-  async validateRepositoryInDb(dryRun: boolean): Promise<void> {
-    const exerciseRepo = WorkoutExerciseRepository.getRepo();
-    const allExercises = await exerciseRepo.getAll();
-    const allUserIds = await UserRepository.getRepo().getAllIdsAsHash();
-    const allEquipmentTypeIds = await WorkoutEquipmentTypeRepository.getRepo().getAllIdsAsHash();
-    const allMuscleGroupIds = await WorkoutMuscleGroupRepository.getRepo().getAllIdsAsHash();
-
-    await this.runStandardValidationForRepository({
-      dryRun,
-      docName: 'Workout Exercise',
-      allDocs: allExercises,
-      shouldDelete: (exercise: WorkoutExercise) => {
-        if (!allUserIds[exercise.userId]) {
-          DR.logger.error(
-            `Workout Exercise with ID: ${exercise._id} has no valid associated user.`
-          );
-          return true;
-        }
-        if (!allEquipmentTypeIds[exercise.workoutEquipmentTypeId]) {
-          DR.logger.error(
-            `Workout Exercise with ID: ${exercise._id} references non-existent equipment type: ${exercise.workoutEquipmentTypeId}.`
-          );
-          return true;
-        }
-        return false;
-      },
-      additionalValidation: (exercise: WorkoutExercise) => {
-        const updatedDoc = { ...exercise };
-        const errors: string[] = [];
-
-        // Check primary muscle groups
-        const invalidPrimaryMuscleGroups = exercise.primaryMuscleGroups.filter(
-          (id) => !allMuscleGroupIds[id]
-        );
-        if (invalidPrimaryMuscleGroups.length > 0) {
-          errors.push(`Invalid primary muscle groups: ${invalidPrimaryMuscleGroups.join(', ')}`);
-          updatedDoc.primaryMuscleGroups = exercise.primaryMuscleGroups.filter(
-            (id) => allMuscleGroupIds[id]
-          );
-        }
-
-        // Check secondary muscle groups
-        const invalidSecondaryMuscleGroups = exercise.secondaryMuscleGroups.filter(
-          (id) => !allMuscleGroupIds[id]
-        );
-        if (invalidSecondaryMuscleGroups.length > 0) {
-          errors.push(
-            `Invalid secondary muscle groups: ${invalidSecondaryMuscleGroups.join(', ')}`
-          );
-          updatedDoc.secondaryMuscleGroups = exercise.secondaryMuscleGroups.filter(
-            (id) => allMuscleGroupIds[id]
-          );
-        }
-
-        return { updatedDoc, errors };
-      },
-      deletionFunction: async (docIdsToDelete: UUID[]) => {
-        await exerciseRepo.deleteList(docIdsToDelete);
-      },
-      updateFunction: async (docsToUpdate: WorkoutExercise[]) => {
-        await exerciseRepo.updateMany(docsToUpdate);
-      }
-    });
   }
 }

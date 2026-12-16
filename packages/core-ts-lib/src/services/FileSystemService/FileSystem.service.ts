@@ -2,30 +2,11 @@ import { exec } from 'child_process';
 import { access, appendFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'fs/promises';
 import path from 'path';
 import { promisify } from 'util';
+import type { ReplaceInFilesOptions } from '../../types/ReplaceInFilesOptions.js';
 import ErrorUtils from '../../utils/ErrorUtils.js';
-import { DR } from '../DependencyRegistry.js';
+import { DR } from '../DR.js';
 import StringService from '../String.service.js';
 import GlobMatchingService from './GlobMatching.service.js';
-
-/**
- * Options for the replaceInFiles method
- */
-export type ReplaceInFilesOptions = {
-  /** The string to search for */
-  searchString: string;
-  /** The string to replace it with */
-  replaceString: string;
-  /** The root directory to search in */
-  rootPath: string;
-  /** Array of glob-like patterns to include (defaults to all files) */
-  includePatterns?: string[];
-  /** Array of glob-like patterns to exclude (defaults to common ignore patterns) */
-  excludePatterns?: string[];
-  /** Whether to also replace URL-encoded versions of the strings */
-  includeUrlEncoded?: boolean;
-  /** If true, only shows what would be changed without making changes */
-  dryRun?: boolean;
-};
 
 /**
  * A service which can be used to interact with the file system, only in build

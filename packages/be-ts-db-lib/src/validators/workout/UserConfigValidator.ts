@@ -15,41 +15,6 @@ export default class WorkoutUserConfigValidator extends IValidator<WorkoutUserCo
   }
 
   /**
-   * Rejects a new config if its user does not exist or already has a config.
-   *
-   * @param newUserConfig The new config to validate.
-   */
-  protected async validateNewObjectBusinessLogic(newUserConfig: WorkoutUserConfig): Promise<void> {
-    const existingConfig = await WorkoutUserConfigRepository.getRepo().getForUser(
-      newUserConfig.userId
-    );
-    if (existingConfig) {
-      ErrorUtils.throwError(
-        `WorkoutUserConfig already exists for user: ${newUserConfig.userId}`,
-        newUserConfig
-      );
-    }
-    const user = await UserRepository.getRepo().get({ _id: newUserConfig.userId });
-    if (!user) {
-      ErrorUtils.throwError(`User does not exist: ${newUserConfig.userId}`, newUserConfig);
-    }
-  }
-
-  /**
-   * Rejects an update that has no `_id`.
-   *
-   * @param updatedUserConfig The partial config update to validate.
-   */
-  protected validateUpdateObjectBusinessLogic(
-    updatedUserConfig: Partial<WorkoutUserConfig>
-  ): Promise<void> {
-    if (!updatedUserConfig._id) {
-      ErrorUtils.throwError('No _id defined for WorkoutUserConfig update.', updatedUserConfig);
-    }
-    return Promise.resolve();
-  }
-
-  /**
    * Deletes configs whose user no longer exists and inserts a config for each
    * user with workout access that has none.
    *
@@ -90,5 +55,40 @@ export default class WorkoutUserConfigValidator extends IValidator<WorkoutUserCo
         }
       }
     });
+  }
+
+  /**
+   * Rejects a new config if its user does not exist or already has a config.
+   *
+   * @param newUserConfig The new config to validate.
+   */
+  protected async validateNewObjectBusinessLogic(newUserConfig: WorkoutUserConfig): Promise<void> {
+    const existingConfig = await WorkoutUserConfigRepository.getRepo().getForUser(
+      newUserConfig.userId
+    );
+    if (existingConfig) {
+      ErrorUtils.throwError(
+        `WorkoutUserConfig already exists for user: ${newUserConfig.userId}`,
+        newUserConfig
+      );
+    }
+    const user = await UserRepository.getRepo().get({ _id: newUserConfig.userId });
+    if (!user) {
+      ErrorUtils.throwError(`User does not exist: ${newUserConfig.userId}`, newUserConfig);
+    }
+  }
+
+  /**
+   * Rejects an update that has no `_id`.
+   *
+   * @param updatedUserConfig The partial config update to validate.
+   */
+  protected validateUpdateObjectBusinessLogic(
+    updatedUserConfig: Partial<WorkoutUserConfig>
+  ): Promise<void> {
+    if (!updatedUserConfig._id) {
+      ErrorUtils.throwError('No _id defined for WorkoutUserConfig update.', updatedUserConfig);
+    }
+    return Promise.resolve();
   }
 }

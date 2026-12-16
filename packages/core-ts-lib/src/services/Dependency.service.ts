@@ -6,7 +6,7 @@ import type { PackageJsonMap } from '../types/PackageJsonMap.js';
 import { VersionType } from '../types/VersionType.js';
 import ErrorUtils from '../utils/ErrorUtils.js';
 import JsonUtils from '../utils/JsonUtils.js';
-import { DR } from './DependencyRegistry.js';
+import { DR } from './DR.js';
 import FileSystemService from './FileSystemService/FileSystem.service.js';
 
 /**

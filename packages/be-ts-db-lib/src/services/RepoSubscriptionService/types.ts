@@ -1,6 +1,6 @@
 import type { BaseDocument } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
-import type DbOperationMetaData from '../util/DbOperationMetaData.js';
+import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 
 export type RepoSubscribers<TDocType extends BaseDocument> = {
   insertNew: InsertNewSubscriber<TDocType>[];
@@ -43,24 +43,3 @@ export type UpdateManySubscriber<TDocType extends BaseDocument> = (
 export type DeleteOneSubscriber = (docId: UUID, meta?: DbOperationMetaData) => Promise<void>;
 
 export type DeleteListSubscriber = (docIds: UUID[], meta?: DbOperationMetaData) => Promise<void>;
-
-/**
- * A subscription service that allows repositories to subscribe to events
- * that happen in other repositories.
- */
-export default class RepoSubscriptionService {
-  /**
-   * A utility method to get a default empty set of subscribers for a
-   * repository.
-   */
-  static getDefaultSubscribers<TDocType extends BaseDocument>(): RepoSubscribers<TDocType> {
-    return {
-      insertNew: [],
-      insertMany: [],
-      updateOne: [],
-      updateMany: [],
-      deleteOne: [],
-      deleteList: []
-    };
-  }
-}

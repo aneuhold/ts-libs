@@ -8,7 +8,8 @@ import { WorkoutMuscleGroupVolumeCTOSchema } from './ctos/workout/WorkoutMuscleG
 import type {
   BaseDocument,
   BaseDocumentWithType,
-  BaseDocumentWithUpdatedAndCreatedDates
+  BaseDocumentWithUpdatedAndCreatedDates,
+  DocumentMap
 } from './documents/BaseDocument.js';
 import {
   BaseDocumentSchema,
@@ -167,10 +168,9 @@ import type { RSM } from './embedded-types/workout/Rsm.js';
 import { RsmSchema } from './embedded-types/workout/Rsm.js';
 import type { RequiredUserId } from './schemas/required-refs/RequiredUserId.js';
 import { RequiredUserIdSchema } from './schemas/required-refs/RequiredUserId.js';
-import type { DocumentMap } from './services/Document.service.js';
 import DocumentService from './services/Document.service.js';
-import type { DashboardTaskFilterAndSortResult } from './services/dashboard/Task/Task.service.js';
 import DashboardTaskService from './services/dashboard/Task/Task.service.js';
+import type { DashboardTaskFilterAndSortResult } from './services/dashboard/Task/types.js';
 import WorkoutEquipmentTypeService from './services/workout/EquipmentType/WorkoutEquipmentType.service.js';
 import WorkoutExerciseService from './services/workout/Exercise/WorkoutExercise.service.js';
 import WorkoutExerciseCalibrationService from './services/workout/ExerciseCalibration/WorkoutExerciseCalibration.service.js';

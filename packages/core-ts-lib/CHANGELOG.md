@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## 🔖 [2.4.12] (2026-12-12)
+
+### 🏗️ Changed
+
+- Upgraded `@aneuhold/eslint-config` to `^3.1.0`.
+- `NoopLogger` and `NoopTracer` are now defined in `utils` instead of the `ILogger` and `ITracer` interface files. They are still exported from the package.
+- `ReplaceInFilesOptions` is now defined in its own types file instead of `FileSystem.service.ts`. It is still exported from the package.
+- Updated the README example to use `DR`.
+
+### 🔥 Removed
+
+- *Breaking Change:* Removed the `DependencyRegistry` export. Use `DR` instead.
+
 ## 🔖 [2.4.11] (2026-11-11)
 
 ### 🩹 Fixed
@@ -275,6 +288,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Updated workflow permissions to allow repository write access
 
 <!-- Link References -->
+[2.4.12]: https://github.com/aneuhold/ts-libs/compare/core-ts-lib-v2.4.11...core-ts-lib-v2.4.12
 [2.4.11]: https://github.com/aneuhold/ts-libs/compare/core-ts-lib-v2.4.10...core-ts-lib-v2.4.11
 [2.4.10]: https://github.com/aneuhold/ts-libs/compare/core-ts-lib-v2.4.8...core-ts-lib-v2.4.10
 [2.4.8]: https://github.com/aneuhold/ts-libs/compare/core-ts-lib-v2.4.7...core-ts-lib-v2.4.8
