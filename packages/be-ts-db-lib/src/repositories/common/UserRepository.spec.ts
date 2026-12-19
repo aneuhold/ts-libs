@@ -40,7 +40,7 @@ describe('Update operations', () => {
 
     // Try to update the user
     newUser.userName = userName2;
-    const updateResult = await userRepo.update(newUser);
+    const updateResult = await userRepo.updateOne(newUser);
     expect(updateResult.acknowledged).toBeTruthy();
   });
 
@@ -48,7 +48,7 @@ describe('Update operations', () => {
     const newUser: Partial<User> = UserSchema.parse({ userName: getTestUserName() });
     delete newUser._id;
     await expectToThrow(async () => {
-      await userRepo.update(newUser);
+      await userRepo.updateOne(newUser);
     });
   });
 
@@ -67,7 +67,7 @@ describe('Update operations', () => {
     // Try to update the first user
     newUser.userName = userName2;
     await expectToThrow(async () => {
-      await userRepo.update(newUser);
+      await userRepo.updateOne(newUser);
     });
   });
 
@@ -76,7 +76,7 @@ describe('Update operations', () => {
 
     // Try to update the user
     await expectToThrow(async () => {
-      await userRepo.update(newUser);
+      await userRepo.updateOne(newUser);
     });
   });
 
@@ -94,7 +94,7 @@ describe('Update operations', () => {
       _id: newUser._id,
       userName: userName2
     };
-    const updateResult = await userRepo.update(partialUpdate);
+    const updateResult = await userRepo.updateOne(partialUpdate);
     expect(updateResult.acknowledged).toBeTruthy();
 
     // Verify the update worked
@@ -114,7 +114,7 @@ describe('Update operations', () => {
     const partialUpdate: Partial<User> = {
       _id: newUser._id
     };
-    const updateResult = await userRepo.update(partialUpdate);
+    const updateResult = await userRepo.updateOne(partialUpdate);
     expect(updateResult.acknowledged).toBeTruthy();
   });
 
@@ -136,7 +136,7 @@ describe('Update operations', () => {
       _id: newUser._id,
       userName: getTestUserName()
     };
-    const updateResult = await userRepo.update(partialUpdate);
+    const updateResult = await userRepo.updateOne(partialUpdate);
     expect(updateResult.acknowledged).toBeTruthy();
 
     // Verify email is still present
@@ -148,7 +148,7 @@ describe('Update operations', () => {
       _id: newUser._id,
       email: null
     };
-    const clearResult = await userRepo.update(clearEmailUpdate);
+    const clearResult = await userRepo.updateOne(clearEmailUpdate);
     expect(clearResult.acknowledged).toBeTruthy();
 
     // Verify email is now cleared
@@ -168,7 +168,7 @@ describe('getUserByRefreshTokenHash', () => {
     const tokenHash = createHash('sha256')
       .update(`test-refresh-token-${newUser._id}`)
       .digest('hex');
-    await userRepo.update({
+    await userRepo.updateOne({
       _id: newUser._id,
       auth: {
         ...newUser.auth,

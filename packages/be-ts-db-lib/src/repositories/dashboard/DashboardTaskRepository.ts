@@ -1,8 +1,9 @@
-import type { DashboardTask, User } from '@aneuhold/core-ts-db-lib';
+import type { DashboardTask } from '@aneuhold/core-ts-db-lib';
 import { DashboardTask_docType, DashboardTaskService } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { BulkWriteResult, DeleteResult, UpdateResult } from 'mongodb';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import CleanDocument from '../../util/DocumentCleaner.js';
 import DashboardTaskValidator from '../../validators/dashboard/TaskValidator.js';
@@ -33,7 +34,7 @@ export default class DashboardTaskRepository extends DashboardBaseWithUserIdRepo
    *
    * @returns The repository listeners for user repository.
    */
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const taskRepo = DashboardTaskRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {
@@ -86,7 +87,7 @@ export default class DashboardTaskRepository extends DashboardBaseWithUserIdRepo
     return result;
   }
 
-  override async update(
+  override async updateOne(
     updatedDoc: Partial<DashboardTask>,
     meta?: DbOperationMetaData
   ): Promise<UpdateResult> {
@@ -96,7 +97,7 @@ export default class DashboardTaskRepository extends DashboardBaseWithUserIdRepo
         meta.addAffectedUserIds(docs[0].sharedWith);
       }
     }
-    return super.update(updatedDoc, meta);
+    return super.updateOne(updatedDoc, meta);
   }
 
   override async updateMany(
@@ -120,7 +121,7 @@ export default class DashboardTaskRepository extends DashboardBaseWithUserIdRepo
    * @param meta Tracks database operation metadata for a single request.
    * @returns The result of the delete operation.
    */
-  override async delete(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
+  override async deleteOne(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
     const docIdsToDelete = await this.#getAllTaskIDsToDelete([docId]);
 
     // Fetch and cache all tasks before deletion to report sharedWith users

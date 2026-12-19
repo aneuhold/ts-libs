@@ -30,7 +30,7 @@ export default class GoogleAuthService {
       user = await userRepo.get({ email });
       if (user) {
         // Link Google ID to existing account
-        await userRepo.update({ _id: user._id, auth: { ...user.auth, googleId } });
+        await userRepo.updateOne({ _id: user._id, auth: { ...user.auth, googleId } });
         user.auth.googleId = googleId;
       }
     }

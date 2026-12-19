@@ -49,8 +49,7 @@ export type BaseDocument = z.infer<typeof BaseDocumentSchema>;
 export type BaseDocumentWithType = z.infer<typeof BaseDocumentWithTypeSchema>;
 
 /**
- * Base document type with `createdDate`, `lastUpdatedDate`, and `deletedDate`
- * fields.
+ * Base document type with audit fields.
  */
 export type BaseDocumentWithAuditDates = z.infer<typeof BaseDocumentWithAuditDatesSchema>;
 

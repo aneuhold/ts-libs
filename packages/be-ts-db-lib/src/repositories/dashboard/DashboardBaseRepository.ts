@@ -1,6 +1,6 @@
 import type { BaseDocumentWithType } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
-import type { BulkWriteResult, DeleteResult, UpdateResult } from 'mongodb';
+import type { BulkWriteResult, DeleteResult, Filter, UpdateResult } from 'mongodb';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import CleanDocument from '../../util/DocumentCleaner.js';
 import type IValidator from '../../validators/BaseValidator.js';
@@ -23,8 +23,7 @@ export default abstract class DashboardBaseRepository<
       updateCleaner
         ? updateCleaner(CleanDocument.docType(updatedDoc))
         : CleanDocument.docType(updatedDoc);
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const defaultFilter = { docType } as Partial<TBaseType>;
+    const defaultFilter: Filter<BaseDocumentWithType> = { docType };
     super(DashboardBaseRepository.#COLLECTION_NAME, validator, defaultFilter, defaultUpdateCleaner);
   }
 
@@ -52,12 +51,12 @@ export default abstract class DashboardBaseRepository<
     return super.insertManyIfAbsent(newDocs, meta);
   }
 
-  override async update(
+  override async updateOne(
     updatedDoc: Partial<TBaseType>,
     meta?: DbOperationMetaData
   ): Promise<UpdateResult> {
     meta?.recordDocTypeTouched(this.docType);
-    return super.update(updatedDoc, meta);
+    return super.updateOne(updatedDoc, meta);
   }
 
   override async updateMany(
@@ -68,9 +67,9 @@ export default abstract class DashboardBaseRepository<
     return super.updateMany(updatedDocs, meta);
   }
 
-  override async delete(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
+  override async deleteOne(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
     meta?.recordDocTypeTouched(this.docType);
-    return super.delete(docId, meta);
+    return super.deleteOne(docId, meta);
   }
 
   override async deleteList(docIds: UUID[], meta?: DbOperationMetaData): Promise<DeleteResult> {

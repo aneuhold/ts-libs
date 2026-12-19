@@ -24,6 +24,8 @@ const ENABLED_FEATURES_DEFAULTS = {
  *
  * This entire class is ignored from ESLint and TypeScript to allow for
  * manipulating the DB in any way necessary.
+ *
+ * A migration that changes documents should update the associated audit fields if they exist.
  */
 export default class MigrationService {
   /**
@@ -111,7 +113,7 @@ export default class MigrationService {
 
     // Execute updates
     for (const update of updates) {
-      await configRepo.update(update.updateDoc);
+      await configRepo.updateOne(update.updateDoc);
       DR.logger.info(`Updated config for ${update.userName} (${update.configId})`);
     }
 

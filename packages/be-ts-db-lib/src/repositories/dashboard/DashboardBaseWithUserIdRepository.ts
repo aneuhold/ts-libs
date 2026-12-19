@@ -28,8 +28,7 @@ export default abstract class DashboardBaseWithUserIdRepository<
    * @param userId The ID of the user to get items for.
    */
   async getAllForUser(userId: UUID): Promise<TBaseType[]> {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const filter = { userId } as Filter<TBaseType>;
+    const filter: Filter<RequiredUserId> = { userId };
     return this.getListWithFilter(filter);
   }
 
@@ -39,8 +38,7 @@ export default abstract class DashboardBaseWithUserIdRepository<
    * @param userIds - The user IDs to get items for.
    */
   async getAllForUsers(userIds: UUID[]): Promise<TBaseType[]> {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const filter = { userId: { $in: userIds } } as Filter<TBaseType>;
+    const filter: Filter<RequiredUserId> = { userId: { $in: userIds } };
     return this.getListWithFilter(filter);
   }
 
@@ -73,7 +71,7 @@ export default abstract class DashboardBaseWithUserIdRepository<
     return result;
   }
 
-  override async update(
+  override async updateOne(
     updatedDoc: Partial<TBaseType>,
     meta?: DbOperationMetaData
   ): Promise<UpdateResult> {
@@ -84,7 +82,7 @@ export default abstract class DashboardBaseWithUserIdRepository<
         meta.addAffectedUserIds([docs[0].userId]);
       }
     }
-    return super.update(updatedDoc, meta);
+    return super.updateOne(updatedDoc, meta);
   }
 
   override async updateMany(
@@ -99,14 +97,14 @@ export default abstract class DashboardBaseWithUserIdRepository<
     return super.updateMany(updatedDocs, meta);
   }
 
-  override async delete(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
+  override async deleteOne(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
     if (meta) {
       const docs = await this.fetchAndCacheDocsForMeta([docId], meta);
       if (docs.length > 0) {
         meta.addAffectedUserIds([docs[0].userId]);
       }
     }
-    return super.delete(docId, meta);
+    return super.deleteOne(docId, meta);
   }
 
   override async deleteList(docIds: UUID[], meta?: DbOperationMetaData): Promise<DeleteResult> {

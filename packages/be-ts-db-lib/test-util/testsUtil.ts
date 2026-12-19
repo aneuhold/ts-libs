@@ -40,7 +40,7 @@ export async function cleanupDoc<TDocType extends BaseDocument>(
   repo: BaseRepository<TDocType>,
   doc: TDocType
 ) {
-  const deleteResult = await repo.delete(doc._id);
+  const deleteResult = await repo.deleteOne(doc._id);
   expect(deleteResult.acknowledged).toBeTruthy();
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
   const findResult = await repo.get({ _id: doc._id } as Partial<TDocType>);
