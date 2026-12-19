@@ -15,9 +15,9 @@ import type {
 import type { UUID } from 'crypto';
 
 /**
- * Base options for getting documents.
+ * Base options for getting documents in the workout project.
  */
-export interface GetOptionsBase {
+export interface ProjectWorkoutPrimaryEndpointGetOptionsBase {
   /**
    * Get all documents of this type if true. Takes precedence over other options.
    */
@@ -37,39 +37,39 @@ export interface ProjectWorkoutPrimaryEndpointOptions {
     /**
      * Get mesocycles.
      */
-    mesocycles?: GetOptionsBase;
+    mesocycles?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get microcycles.
      */
-    microcycles?: GetOptionsBase;
+    microcycles?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get sessions.
      */
-    sessions?: GetOptionsBase;
+    sessions?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get session exercises.
      */
-    sessionExercises?: GetOptionsBase;
+    sessionExercises?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get sets.
      */
-    sets?: GetOptionsBase;
+    sets?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get exercises.
      */
-    exercises?: GetOptionsBase;
+    exercises?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get exercise calibrations.
      */
-    exerciseCalibrations?: GetOptionsBase;
+    exerciseCalibrations?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get muscle groups.
      */
-    muscleGroups?: GetOptionsBase;
+    muscleGroups?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get equipment types.
      */
-    equipmentTypes?: GetOptionsBase;
+    equipmentTypes?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get the requesting user's workout config.
      */
@@ -77,11 +77,11 @@ export interface ProjectWorkoutPrimaryEndpointOptions {
     /**
      * Get exercise CTOs (bundled exercise + equipment + calibration + set data).
      */
-    exerciseCTOs?: GetOptionsBase;
+    exerciseCTOs?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get muscle group volume CTOs (bundled muscle group + mesocycle history).
      */
-    muscleGroupVolumeCTOs?: GetOptionsBase;
+    muscleGroupVolumeCTOs?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
   };
   insert?: {
     /**

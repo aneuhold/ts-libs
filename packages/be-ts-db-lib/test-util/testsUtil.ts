@@ -1,4 +1,5 @@
 import { DocumentService, type BaseDocument } from '@aneuhold/core-ts-db-lib';
+import type { Filter } from 'mongodb';
 import { expect } from 'vitest';
 import type BaseRepository from '../src/repositories/BaseRepository.js';
 import { TEST_USER_NAME_PREFIX } from '../src/util/globalTestVariables.js';
@@ -42,8 +43,8 @@ export async function cleanupDoc<TDocType extends BaseDocument>(
 ) {
   const deleteResult = await repo.deleteOne(doc._id);
   expect(deleteResult.acknowledged).toBeTruthy();
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-  const findResult = await repo.get({ _id: doc._id } as Partial<TDocType>);
+  const idFilter: Filter<BaseDocument> = { _id: doc._id };
+  const findResult = await repo.get(idFilter);
   expect(findResult).toBeNull();
 }
 

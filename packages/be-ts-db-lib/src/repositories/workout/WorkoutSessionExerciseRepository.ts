@@ -1,7 +1,9 @@
-import type { User, WorkoutSession, WorkoutSessionExercise } from '@aneuhold/core-ts-db-lib';
+import type { WorkoutSessionExercise } from '@aneuhold/core-ts-db-lib';
 import { WorkoutSessionExercise_docType } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type WorkoutSessionRepository from './WorkoutSessionRepository.js';
+import type UserRepository from '../common/UserRepository.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import WorkoutSessionExerciseValidator from '../../validators/workout/SessionExerciseValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
@@ -17,7 +19,7 @@ export default class WorkoutSessionExerciseRepository extends WorkoutBaseWithUse
     super(WorkoutSessionExercise_docType, new WorkoutSessionExerciseValidator());
   }
 
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const sessionExerciseRepo = WorkoutSessionExerciseRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {
@@ -29,14 +31,14 @@ export default class WorkoutSessionExerciseRepository extends WorkoutBaseWithUse
     };
   }
 
-  static getListenersForSessionRepo(): RepoListeners<WorkoutSession> {
+  static getListenersForSessionRepo(): RepoListeners<WorkoutSessionRepository> {
     const sessionExerciseRepo = WorkoutSessionExerciseRepository.getRepo();
     return {
-      deleteOne: async (sessionId, meta) => {
-        await sessionExerciseRepo.deleteAllForSession(sessionId, meta);
+      deleteOne: async (sessionId, meta, isHardDelete) => {
+        await sessionExerciseRepo.deleteAllForSession(sessionId, meta, isHardDelete);
       },
-      deleteList: async (sessionIds, meta) => {
-        await sessionExerciseRepo.deleteAllForSessions(sessionIds, meta);
+      deleteList: async (sessionIds, meta, isHardDelete) => {
+        await sessionExerciseRepo.deleteAllForSessions(sessionIds, meta, isHardDelete);
       }
     };
   }
@@ -53,9 +55,15 @@ export default class WorkoutSessionExerciseRepository extends WorkoutBaseWithUse
    *
    * @param sessionId - The session ID to delete session exercises for.
    * @param meta - Tracks database operation metadata for a single request.
+   * @param isHardDelete - Removes the session exercises from the collection instead of
+   * soft-deleting them.
    */
-  async deleteAllForSession(sessionId: UUID, meta?: DbOperationMetaData): Promise<void> {
-    await this.deleteAllForSessions([sessionId], meta);
+  async deleteAllForSession(
+    sessionId: UUID,
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<void> {
+    await this.deleteAllForSessions([sessionId], meta, isHardDelete);
   }
 
   /**
@@ -63,21 +71,15 @@ export default class WorkoutSessionExerciseRepository extends WorkoutBaseWithUse
    *
    * @param sessionIds - The session IDs to delete session exercises for.
    * @param meta - Tracks database operation metadata for a single request.
+   * @param isHardDelete - Removes the session exercises from the collection instead of
+   * soft-deleting them.
    */
-  async deleteAllForSessions(sessionIds: UUID[], meta?: DbOperationMetaData): Promise<void> {
-    const sessionExercisesForSessions = await (
-      await this.getCollection()
-    )
-      .find({
-        workoutSessionId: { $in: sessionIds },
-        docType: WorkoutSessionExercise_docType
-      })
-      .toArray();
-
-    const docIds = sessionExercisesForSessions.map((doc) => doc._id);
-    if (docIds.length > 0) {
-      await this.deleteList(docIds, meta);
-    }
+  async deleteAllForSessions(
+    sessionIds: UUID[],
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<void> {
+    await this.deleteListWithFilter({ workoutSessionId: { $in: sessionIds } }, meta, isHardDelete);
   }
 
   protected setupSubscribers(): void {

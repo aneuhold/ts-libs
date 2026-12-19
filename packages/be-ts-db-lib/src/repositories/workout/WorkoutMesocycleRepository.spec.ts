@@ -60,7 +60,7 @@ describe('WorkoutMesocycleRepository', () => {
         title: 'Initial Name'
       });
 
-      await repo.update({
+      await repo.updateOne({
         _id: mesocycle._id,
         title: 'Updated Name'
       });
@@ -81,7 +81,7 @@ describe('WorkoutMesocycleRepository', () => {
         title: 'To Delete'
       });
 
-      await repo.delete(mesocycle._id);
+      await repo.deleteOne(mesocycle._id);
 
       const retrieved = await repo.get({ _id: mesocycle._id });
       expect(retrieved).toBeNull();
@@ -109,7 +109,7 @@ describe('WorkoutMesocycleRepository', () => {
       const microcyclesBeforeDelete = await microcycleRepo.getAllForUser(testUser._id);
       expect(microcyclesBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await repo.delete(mesocycle._id);
+      await repo.deleteOne(mesocycle._id);
 
       const microcycle1Retrieved = await microcycleRepo.get({ _id: microcycle1._id });
       const microcycle2Retrieved = await microcycleRepo.get({ _id: microcycle2._id });
@@ -134,13 +134,64 @@ describe('WorkoutMesocycleRepository', () => {
       const mesocyclesBeforeDelete = await repo.getAllForUser(testUser._id);
       expect(mesocyclesBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await userRepo.delete(testUser._id);
+      await userRepo.deleteOne(testUser._id);
 
       const mesocycle1Retrieved = await repo.get({ _id: mesocycle1._id });
       const mesocycle2Retrieved = await repo.get({ _id: mesocycle2._id });
 
       expect(mesocycle1Retrieved).toBeNull();
       expect(mesocycle2Retrieved).toBeNull();
+    });
+  });
+
+  describe('deleteOne', () => {
+    it('should soft-delete the microcycles of the mesocycle', async () => {
+      const testUser = await workoutTestUtil.insertUser('WorkoutMesocycleRepository');
+      const mesocycle = await workoutTestUtil.insertMesocycle({ userId: testUser._id });
+      const microcycle = await workoutTestUtil.insertMicrocycle({
+        userId: testUser._id,
+        mesocycleId: mesocycle._id
+      });
+
+      await repo.deleteOne(mesocycle._id);
+
+      const [storedMicrocycle] = await microcycleRepo.getListWithFilterIncludingDeleted({
+        _id: microcycle._id
+      });
+      expect(storedMicrocycle.deletedDate).toBeInstanceOf(Date);
+    });
+
+    it('should hard-delete the microcycles of the mesocycle, soft-deleted ones included, when isHardDelete is set', async () => {
+      const testUser = await workoutTestUtil.insertUser('WorkoutMesocycleRepository');
+      const mesocycle = await workoutTestUtil.insertMesocycle({ userId: testUser._id });
+      await workoutTestUtil.insertMicrocycle({ userId: testUser._id, mesocycleId: mesocycle._id });
+      const softDeletedMicrocycle = await workoutTestUtil.insertMicrocycle({
+        userId: testUser._id,
+        mesocycleId: mesocycle._id
+      });
+      await microcycleRepo.deleteOne(softDeletedMicrocycle._id);
+
+      await repo.deleteOne(mesocycle._id, undefined, true);
+
+      const storedMicrocycles = await microcycleRepo.getListWithFilterIncludingDeleted({
+        workoutMesocycleId: mesocycle._id
+      });
+      expect(storedMicrocycles).toHaveLength(0);
+    });
+  });
+
+  describe('deleteAllForUser', () => {
+    it('should hard-delete live and soft-deleted mesocycles', async () => {
+      const testUser = await workoutTestUtil.insertUser('WorkoutMesocycleRepository');
+      await workoutTestUtil.insertMesocycle({ userId: testUser._id });
+      const deletedMesocycle = await workoutTestUtil.insertMesocycle({ userId: testUser._id });
+      await repo.deleteOne(deletedMesocycle._id);
+
+      const result = await repo.deleteAllForUser(testUser._id);
+
+      const stored = await repo.getListWithFilterIncludingDeleted({ userId: testUser._id });
+      expect(result.deletedCount).toBe(2);
+      expect(stored).toHaveLength(0);
     });
   });
 
@@ -161,7 +212,7 @@ describe('WorkoutMesocycleRepository', () => {
 
     it('should reject update without _id', async () => {
       await expect(
-        repo.update({
+        repo.updateOne({
           title: 'Updated Name'
         })
       ).rejects.toThrow('No _id defined for WorkoutMesocycle update.');

@@ -1,6 +1,7 @@
-import type { User, WorkoutEquipmentType } from '@aneuhold/core-ts-db-lib';
+import type { WorkoutEquipmentType } from '@aneuhold/core-ts-db-lib';
 import { WorkoutEquipmentType_docType } from '@aneuhold/core-ts-db-lib';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
 import WorkoutEquipmentTypeValidator from '../../validators/workout/EquipmentTypeValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
 
@@ -14,7 +15,7 @@ export default class WorkoutEquipmentTypeRepository extends WorkoutBaseWithUserI
     super(WorkoutEquipmentType_docType, new WorkoutEquipmentTypeValidator());
   }
 
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const equipmentTypeRepo = WorkoutEquipmentTypeRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {

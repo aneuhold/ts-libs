@@ -1,10 +1,12 @@
 import { type WorkoutMuscleGroup } from '@aneuhold/core-ts-db-lib';
 import { describe, expect, it } from 'vitest';
 import workoutTestUtil from '../../../test-util/projects/workout/workoutTestUtil.js';
+import WorkoutMesocycleRepository from './WorkoutMesocycleRepository.js';
 import WorkoutMuscleGroupRepository from './WorkoutMuscleGroupRepository.js';
 
 describe('WorkoutMuscleGroupRepository', () => {
   const repo = WorkoutMuscleGroupRepository.getRepo();
+  const mesocycleRepo = WorkoutMesocycleRepository.getRepo();
 
   describe('Basic CRUD Operations', () => {
     it('should insert a new muscle group', async () => {
@@ -38,7 +40,7 @@ describe('WorkoutMuscleGroupRepository', () => {
       const testUser = await workoutTestUtil.insertUser('WorkoutMuscleGroupRepository');
       const muscleGroup = await workoutTestUtil.insertMuscleGroup(testUser._id, 'Shoulders');
 
-      await repo.update({
+      await repo.updateOne({
         _id: muscleGroup._id,
         name: 'Updated Shoulders'
       });
@@ -55,7 +57,7 @@ describe('WorkoutMuscleGroupRepository', () => {
       const testUser = await workoutTestUtil.insertUser('WorkoutMuscleGroupRepository');
       const muscleGroup = await workoutTestUtil.insertMuscleGroup(testUser._id, 'Biceps');
 
-      await repo.delete(muscleGroup._id);
+      await repo.deleteOne(muscleGroup._id);
 
       const retrieved = await repo.get({ _id: muscleGroup._id });
       expect(retrieved).toBeNull();
@@ -78,7 +80,7 @@ describe('WorkoutMuscleGroupRepository', () => {
 
     it('should reject update without _id', async () => {
       await expect(
-        repo.update({
+        repo.updateOne({
           name: 'Test'
         })
       ).rejects.toThrow('No _id defined for WorkoutMuscleGroup update');
@@ -95,12 +97,41 @@ describe('WorkoutMuscleGroupRepository', () => {
 
       await expect(
         // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        repo.update(update as unknown as WorkoutMuscleGroup)
+        repo.updateOne(update as unknown as WorkoutMuscleGroup)
       ).rejects.toThrow('Schema validation failed');
     });
   });
 
   describe('buildMuscleGroupVolumeCTOsForUser', () => {
+    it('should leave out soft-deleted muscle groups', async () => {
+      const user = await workoutTestUtil.insertUser('WorkoutMuscleGroupRepository.buildCTOs');
+      const mg = await workoutTestUtil.insertMuscleGroup(user._id, 'Traps');
+
+      await repo.deleteOne(mg._id);
+
+      const ctos = await repo.buildMuscleGroupVolumeCTOsForUser(user._id);
+      expect(ctos.find((c) => c._id === mg._id)).toBeUndefined();
+    });
+
+    it('should leave out soft-deleted mesocycles', async () => {
+      const user = await workoutTestUtil.insertUser('WorkoutMuscleGroupRepository.buildCTOs');
+      const mg = await workoutTestUtil.insertMuscleGroup(user._id, 'Chest');
+      const eq = await workoutTestUtil.insertEquipmentType(user._id);
+      const exercise = await workoutTestUtil.insertExercise({
+        userId: user._id,
+        equipmentTypeId: eq._id,
+        primaryMuscleGroupIds: [mg._id],
+        name: 'Bench'
+      });
+      const mesocycle = await workoutTestUtil.insertCompletedMesocycle(user._id, exercise);
+
+      await mesocycleRepo.deleteOne(mesocycle._id);
+
+      const ctos = await repo.buildMuscleGroupVolumeCTOsForUser(user._id);
+      const cto = ctos.find((c) => c._id === mg._id);
+      expect(cto?.mesocycleHistory).toHaveLength(0);
+    });
+
     it('should return empty mesocycleHistory for muscle groups with no completed mesocycles', async () => {
       const user = await workoutTestUtil.insertUser('WorkoutMuscleGroupRepository.buildCTOs');
       const mg = await workoutTestUtil.insertMuscleGroup(user._id, 'Traps');

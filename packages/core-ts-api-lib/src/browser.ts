@@ -18,6 +18,7 @@ import type {
   ProjectDashboardOutput
 } from './types/project/dashboard/ProjectDashboard.js';
 import type {
+  ProjectWorkoutPrimaryEndpointGetOptionsBase,
   ProjectWorkoutPrimaryEndpointOptions,
   ProjectWorkoutPrimaryInput,
   ProjectWorkoutPrimaryOutput
@@ -54,6 +55,7 @@ export type {
   ProjectDashboardInput,
   ProjectDashboardOptions,
   ProjectDashboardOutput,
+  ProjectWorkoutPrimaryEndpointGetOptionsBase,
   ProjectWorkoutPrimaryEndpointOptions,
   ProjectWorkoutPrimaryInput,
   ProjectWorkoutPrimaryOutput,

@@ -1,5 +1,4 @@
 import type {
-  User,
   WorkoutEquipmentType,
   WorkoutExercise,
   WorkoutExerciseCalibration,
@@ -20,6 +19,7 @@ import {
 import type { UUID } from 'crypto';
 import type { Document } from 'mongodb';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
 import WorkoutExerciseValidator from '../../validators/workout/ExerciseValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
 import WorkoutExerciseCalibrationRepository from './WorkoutExerciseCalibrationRepository.js';
@@ -34,7 +34,7 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
     super(WorkoutExercise_docType, new WorkoutExerciseValidator());
   }
 
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const exerciseRepo = WorkoutExerciseRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {
@@ -86,7 +86,13 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
     const pipelineAPromise = collection
       .aggregate<PipelineARow>([
         // Start with all exercises for this user
-        { $match: { docType: WorkoutExercise_docType, userId } },
+        {
+          $match: {
+            docType: WorkoutExercise_docType,
+            userId,
+            deletedDate: null
+          }
+        },
         // Join equipment type by workoutEquipmentTypeId
         {
           $lookup: {
@@ -96,7 +102,8 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
               {
                 $match: {
                   $expr: { $eq: ['$_id', '$$equipId'] },
-                  docType: WorkoutEquipmentType_docType
+                  docType: WorkoutEquipmentType_docType,
+                  deletedDate: null
                 }
               }
             ],
@@ -112,7 +119,8 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
               {
                 $match: {
                   $expr: { $eq: ['$workoutExerciseId', '$$exId'] },
-                  docType: WorkoutExerciseCalibration_docType
+                  docType: WorkoutExerciseCalibration_docType,
+                  deletedDate: null
                 }
               },
               {
@@ -137,6 +145,7 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
                 $match: {
                   $expr: { $eq: ['$workoutExerciseId', '$$exId'] },
                   docType: WorkoutSet_docType,
+                  deletedDate: null,
                   actualWeight: { $ne: null },
                   actualReps: { $ne: null }
                 }
@@ -175,6 +184,7 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
                     $match: {
                       $expr: { $eq: ['$workoutSessionExerciseId', '$$seId'] },
                       docType: WorkoutSet_docType,
+                      deletedDate: null,
                       plannedRir: { $ne: null }
                     }
                   },
@@ -190,7 +200,14 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
 
       return [
         // Start with all completed sessions for this user
-        { $match: { docType: WorkoutSession_docType, userId, complete: true } },
+        {
+          $match: {
+            docType: WorkoutSession_docType,
+            userId,
+            complete: true,
+            deletedDate: null
+          }
+        },
         // Most recent sessions first
         { $sort: { startTime: -1 } },
         // Join each session's session exercises
@@ -202,7 +219,8 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
               {
                 $match: {
                   $expr: { $eq: ['$workoutSessionId', '$$sessId'] },
-                  docType: WorkoutSessionExercise_docType
+                  docType: WorkoutSessionExercise_docType,
+                  deletedDate: null
                 }
               }
             ],
@@ -228,7 +246,8 @@ export default class WorkoutExerciseRepository extends WorkoutBaseWithUserIdRepo
               {
                 $match: {
                   $expr: { $in: ['$_id', '$$setIds'] },
-                  docType: WorkoutSet_docType
+                  docType: WorkoutSet_docType,
+                  deletedDate: null
                 }
               },
               // Preserve the original setOrder by sorting on index position

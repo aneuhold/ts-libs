@@ -31,6 +31,18 @@ describe('Integration Tests', () => {
         expect(config?.entitlements).toEqual({});
       });
 
+      it('creates a config for each user with workout access when users are inserted together', async () => {
+        const users = [
+          workoutTestUtil.createUser('WorkoutUserConfigRepository'),
+          workoutTestUtil.createUser('WorkoutUserConfigRepository')
+        ];
+
+        await userRepo.insertMany(users);
+
+        const configs = await repo.getAllForUsers(users.map((user) => user._id));
+        expect(configs).toHaveLength(2);
+      });
+
       it('does not create a config when a user without workout access is created', async () => {
         const testUser = workoutTestUtil.createUser('WorkoutUserConfigRepository');
         testUser.projectAccess[ProjectName.Workout] = false;
@@ -44,14 +56,14 @@ describe('Integration Tests', () => {
       it('deletes the config when the user is deleted', async () => {
         const testUser = await workoutTestUtil.insertUser('WorkoutUserConfigRepository');
 
-        await userRepo.delete(testUser._id);
+        await userRepo.deleteOne(testUser._id);
 
         const config = await repo.getForUser(testUser._id);
         expect(config).toBeNull();
       });
     });
 
-    describe('update', () => {
+    describe('updateOne', () => {
       it('updates the supporter entitlement expiry', async () => {
         const testUser = await workoutTestUtil.insertUser('WorkoutUserConfigRepository');
         const config = await repo.getForUser(testUser._id);
@@ -60,7 +72,7 @@ describe('Integration Tests', () => {
         }
         const expiresAt = new Date('3000-01-01');
 
-        await repo.update({
+        await repo.updateOne({
           _id: config._id,
           entitlements: { [WorkoutEntitlement.Supporter]: { expiresAt } }
         });
@@ -81,7 +93,7 @@ describe('Integration Tests', () => {
 
       it('rejects update without _id', async () => {
         await expect(
-          repo.update({
+          repo.updateOne({
             entitlements: { [WorkoutEntitlement.Supporter]: { expiresAt: new Date() } }
           })
         ).rejects.toThrow('No _id defined for WorkoutUserConfig update');

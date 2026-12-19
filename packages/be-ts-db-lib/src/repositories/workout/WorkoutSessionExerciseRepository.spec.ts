@@ -85,7 +85,7 @@ describe('WorkoutSessionExerciseRepository', () => {
         exerciseId: exercise._id
       });
 
-      await repo.update({
+      await repo.updateOne({
         _id: sessionExercise._id,
         setOrder: []
       });
@@ -111,7 +111,7 @@ describe('WorkoutSessionExerciseRepository', () => {
         exerciseId: exercise._id
       });
 
-      await repo.delete(sessionExercise._id);
+      await repo.deleteOne(sessionExercise._id);
 
       const retrieved = await repo.get({ _id: sessionExercise._id });
       expect(retrieved).toBeNull();
@@ -148,7 +148,7 @@ describe('WorkoutSessionExerciseRepository', () => {
       const sessionExercisesBeforeDelete = await repo.getAllForUser(testUser._id);
       expect(sessionExercisesBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await sessionRepo.delete(session._id);
+      await sessionRepo.deleteOne(session._id);
 
       const sessionExercise1Retrieved = await repo.get({ _id: sessionExercise1._id });
       const sessionExercise2Retrieved = await repo.get({ _id: sessionExercise2._id });
@@ -186,7 +186,7 @@ describe('WorkoutSessionExerciseRepository', () => {
       const sessionExercisesBeforeDelete = await repo.getAllForUser(testUser._id);
       expect(sessionExercisesBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await userRepo.delete(testUser._id);
+      await userRepo.deleteOne(testUser._id);
 
       const sessionExercise1Retrieved = await repo.get({ _id: sessionExercise1._id });
       const sessionExercise2Retrieved = await repo.get({ _id: sessionExercise2._id });
@@ -259,7 +259,7 @@ describe('WorkoutSessionExerciseRepository', () => {
 
     it('should reject update without _id', async () => {
       await expect(
-        repo.update({
+        repo.updateOne({
           setOrder: []
         })
       ).rejects.toThrow('No _id defined for WorkoutSessionExercise update.');

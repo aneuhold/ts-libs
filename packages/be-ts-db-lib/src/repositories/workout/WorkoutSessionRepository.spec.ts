@@ -79,7 +79,7 @@ describe('WorkoutSessionRepository', () => {
       const newStartTime = new Date();
       newStartTime.setDate(newStartTime.getDate() + 1);
 
-      await repo.update({
+      await repo.updateOne({
         _id: session._id,
         startTime: newStartTime
       });
@@ -105,7 +105,7 @@ describe('WorkoutSessionRepository', () => {
         microcycleId: microcycle._id
       });
 
-      await repo.delete(session._id);
+      await repo.deleteOne(session._id);
 
       const retrieved = await repo.get({ _id: session._id });
       expect(retrieved).toBeNull();
@@ -133,7 +133,7 @@ describe('WorkoutSessionRepository', () => {
       const sessionsBeforeDelete = await repo.getAllForUser(testUser._id);
       expect(sessionsBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await microcycleRepo.delete(microcycle._id);
+      await microcycleRepo.deleteOne(microcycle._id);
 
       const session1Retrieved = await repo.get({ _id: session1._id });
       const session2Retrieved = await repo.get({ _id: session2._id });
@@ -162,7 +162,7 @@ describe('WorkoutSessionRepository', () => {
       const sessionsBeforeDelete = await repo.getAllForUser(testUser._id);
       expect(sessionsBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await userRepo.delete(testUser._id);
+      await userRepo.deleteOne(testUser._id);
 
       const session1Retrieved = await repo.get({ _id: session1._id });
       const session2Retrieved = await repo.get({ _id: session2._id });
@@ -206,7 +206,7 @@ describe('WorkoutSessionRepository', () => {
 
     it('should reject update without _id', async () => {
       await expect(
-        repo.update({
+        repo.updateOne({
           startTime: new Date()
         })
       ).rejects.toThrow('No _id defined for WorkoutSession update.');
@@ -227,7 +227,7 @@ describe('WorkoutSessionRepository', () => {
       const fakeMicrocycleId = DocumentService.generateID();
 
       await expect(
-        repo.update({
+        repo.updateOne({
           _id: session._id,
           workoutMicrocycleId: fakeMicrocycleId
         })

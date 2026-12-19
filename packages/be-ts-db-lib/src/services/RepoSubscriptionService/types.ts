@@ -27,7 +27,7 @@ export type RepoListener<TMethod extends SubscribableMethod> = (
 /**
  * The repository methods that can be subscribed to. This also enforces a very basic shape of
  * repositories as far as method names.
- * 
+ *
  * `updateOne` and `deleteOne` were named that only because `delete` is a keyword, so that had
  * to be avoided, then just wanted to be consistent.
  */
