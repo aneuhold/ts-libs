@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import workoutTestUtil from '../../test-util/projects/workout/workoutTestUtil.js';
 import WorkoutMesocycleRepository from './workout/WorkoutMesocycleRepository.js';
 
-describe('BaseRepositoryWithAuditDates', () => {
+describe('Integration Tests', () => {
   /**
    * Uses WorkoutMesocycleRepository as a concrete subclass of BaseRepositoryWithAuditDates.
    */

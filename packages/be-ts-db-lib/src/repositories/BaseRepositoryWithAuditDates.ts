@@ -242,7 +242,7 @@ export default abstract class BaseRepositoryWithAuditDates<
   /**
    * Sets `lastUpdatedDate` to the server's current time on each document. This is necessary because
    * the client could have sent a wrong time for the updated date, but we also want it to reflect
-   * the server's current time whenever it makes it's way to the repository. This allows for
+   * the server's current time whenever it makes its way to the repository. This allows for
    * diffs between changes to work cross-clients.
    *
    * @param docs - The documents to update in place.

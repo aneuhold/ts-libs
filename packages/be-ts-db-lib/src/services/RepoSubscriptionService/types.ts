@@ -20,7 +20,7 @@ export type RepoListeners<TRepo extends SubscribableRepo> = {
  * A function that runs when a repository method is called, with the same
  * arguments as that method.
  */
-export type RepoListener<TMethod extends SubscribableMethod> = (
+type RepoListener<TMethod extends SubscribableMethod> = (
   ...args: Parameters<TMethod>
 ) => Promise<void>;
 
@@ -28,8 +28,8 @@ export type RepoListener<TMethod extends SubscribableMethod> = (
  * The repository methods that can be subscribed to. This also enforces a very basic shape of
  * repositories as far as method names.
  *
- * `updateOne` and `deleteOne` were named that only because `delete` is a keyword, so that had
- * to be avoided, then just wanted to be consistent.
+ * Method names use `updateOne` and `deleteOne` because `delete` is a reserved word, and the
+ * `One` suffix keeps the other names consistent with them.
  */
 export type SubscribableRepo = {
   insertNew: SubscribableMethod;
