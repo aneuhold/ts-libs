@@ -9,11 +9,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### ✅ Added
 
+- Added `BaseRepositoryWithAuditDates`, which sets `lastUpdatedDate` on insert and update, preserves `createdDate`, and soft-deletes by setting `deletedDate`.
+- Added `getListWithFilterIncludingDeleted` to audit-date repositories to read soft-deleted documents.
+- Added an `insertMany` listener to repository subscriptions.
+
 ### 🏗️ Changed
 
-### 🩹 Fixed
-
-### 🔥 Removed
+- *Breaking Change:* Renamed `BaseRepository.delete` to `deleteOne` and `BaseRepository.update` to `updateOne`.
+- *Breaking Change:* `BaseRepository.get` and the default filter now take a MongoDB `Filter` instead of a `DeepPartial`/`Partial`.
+- *Breaking Change:* Repository subscription types are now keyed on the repository type instead of the document type.
+- Workout repositories now soft-delete and track audit dates, and deleting a user also cleans up workout sessions, session exercises, and sets.
+- Updated dependencies: now requires `@aneuhold/be-ts-lib@^3.1.31` and `@aneuhold/core-ts-db-lib@^5.1.4`.
 
 ## 🔖 [4.2.44] (2026-12-12)
 

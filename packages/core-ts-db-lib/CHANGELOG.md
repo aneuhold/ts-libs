@@ -9,11 +9,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### ✅ Added
 
+- Added an optional `deletedDate` field to `BaseDocumentWithAuditDatesSchema` for soft deletes.
+- Added the audit date fields (`createdDate`, `lastUpdatedDate`, `deletedDate`) to all workout documents.
+
 ### 🏗️ Changed
 
-### 🩹 Fixed
-
-### 🔥 Removed
+- *Breaking Change:* Renamed `BaseDocumentWithUpdatedAndCreatedDatesSchema` to `BaseDocumentWithAuditDatesSchema` and the `BaseDocumentWithUpdatedAndCreatedDates` type to `BaseDocumentWithAuditDates`.
 
 ## 🔖 [5.1.3] (2026-12-12)
 

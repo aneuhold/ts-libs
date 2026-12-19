@@ -7,13 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## 🔖 [3.1.31] (2026-12-19)
 
-### ✅ Added
-
 ### 🏗️ Changed
 
-### 🩹 Fixed
-
-### 🔥 Removed
+- Updated dependency: now requires `@aneuhold/core-ts-api-lib@^4.0.6`.
 
 ## 🔖 [3.1.30] (2026-12-12)
 

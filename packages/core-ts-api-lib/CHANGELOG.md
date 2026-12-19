@@ -9,11 +9,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### ✅ Added
 
+- Added `updatedAfter` to workout get options, which returns only documents (soft-deleted included) with a `lastUpdatedDate` later than the given date.
+- Added `syncDate` to `ProjectWorkoutPrimaryOutput`, the server time up to which the response is current.
+- Exported the `ProjectWorkoutPrimaryEndpointGetOptionsBase` type.
+
 ### 🏗️ Changed
 
-### 🩹 Fixed
-
-### 🔥 Removed
+- *Breaking Change:* Every workout get option now uses `ProjectWorkoutPrimaryEndpointGetOptionsBase` (`all` and `updatedAfter`), replacing the per-type filters such as `objectFilter`, `active`, `completed`, and date range options.
 
 ## 🔖 [4.0.5] (2026-12-12)
 
