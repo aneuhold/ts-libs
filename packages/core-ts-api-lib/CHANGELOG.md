@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## 🔖 [5.0.0] (2026-12-19)
+## 🔖 [4.0.6] (2026-12-19)
 
 ### ✅ Added
 
@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### 🏗️ Changed
 
-- *Breaking Change:* Every workout get option now uses `ProjectWorkoutPrimaryEndpointGetOptionsBase` (`all` and `updatedAfter`), replacing the per-type filters such as `objectFilter`, `active`, `completed`, and date range options.
+- Every workout get option now uses `ProjectWorkoutPrimaryEndpointGetOptionsBase` (`all` and `updatedAfter`), replacing the per-type filters such as `objectFilter`, `active`, `completed`, and date range options.
 
 ## 🔖 [4.0.5] (2026-12-12)
 
@@ -542,7 +542,7 @@ No direct code changes; version bump for compatibility.
 - Updated workflow permissions to allow repository write access
 
 <!-- Link References -->
-[5.0.0]: https://github.com/aneuhold/ts-libs/compare/core-ts-api-lib-v4.0.5...core-ts-api-lib-v5.0.0
+[4.0.6]: https://github.com/aneuhold/ts-libs/compare/core-ts-api-lib-v4.0.5...core-ts-api-lib-v4.0.6
 [4.0.5]: https://github.com/aneuhold/ts-libs/compare/core-ts-api-lib-v4.0.4...core-ts-api-lib-v4.0.5
 [4.0.4]: https://github.com/aneuhold/ts-libs/compare/core-ts-api-lib-v4.0.3...core-ts-api-lib-v4.0.4
 [4.0.3]: https://github.com/aneuhold/ts-libs/compare/core-ts-api-lib-v4.0.2...core-ts-api-lib-v4.0.3
