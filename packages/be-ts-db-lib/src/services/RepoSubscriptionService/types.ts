@@ -28,8 +28,8 @@ type RepoListener<TMethod extends SubscribableMethod> = (
  * The repository methods that can be subscribed to. This also enforces a very basic shape of
  * repositories as far as method names.
  *
- * Method names use `updateOne` and `deleteOne` because `delete` is a reserved word, and the
- * `One` suffix keeps the other names consistent with them.
+ * `updateOne` and `deleteOne` were named that only because `delete` is a keyword, so that had
+ * to be avoided, then just wanted to be consistent.
  */
 export type SubscribableRepo = {
   insertNew: SubscribableMethod;
