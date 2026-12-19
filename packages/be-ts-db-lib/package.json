@@ -2,7 +2,7 @@
   "name": "@aneuhold/be-ts-db-lib",
   "author": "Anton G. Neuhold Jr.",
   "license": "MIT",
-  "version": "4.2.45",
+  "version": "5.0.0",
   "description": "A backend database library meant to actually interact with various databases in personal projects",
   "packageManager": "pnpm@12.4.1",
   "type": "module",
@@ -61,7 +61,7 @@
   ],
   "dependencies": {
     "@aneuhold/be-ts-lib": "^3.1.31",
-    "@aneuhold/core-ts-db-lib": "^5.1.4",
+    "@aneuhold/core-ts-db-lib": "^6.0.0",
     "@aneuhold/core-ts-lib": "^2.4.12",
     "bson": "^7.3.1",
     "google-auth-library": "^11.0.0",

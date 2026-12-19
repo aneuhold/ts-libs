@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## 🔖 [4.2.45] (2026-12-19)
+## 🔖 [5.0.0] (2026-12-19)
 
 ### ✅ Added
 
@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - *Breaking Change:* `BaseRepository.get` and the default filter now take a MongoDB `Filter` instead of a `DeepPartial`/`Partial`.
 - *Breaking Change:* Repository subscription types are now keyed on the repository type instead of the document type.
 - Workout repositories now soft-delete and track audit dates, and deleting a user also cleans up workout sessions, session exercises, and sets.
-- Updated dependencies: now requires `@aneuhold/be-ts-lib@^3.1.31` and `@aneuhold/core-ts-db-lib@^5.1.4`.
+- Updated dependencies: now requires `@aneuhold/be-ts-lib@^3.1.31` and `@aneuhold/core-ts-db-lib@^6.0.0`.
 
 ## 🔖 [4.2.44] (2026-12-12)
 
@@ -562,7 +562,7 @@ Updated dependencies: now requires `@aneuhold/core-ts-db-lib@^3.0.0`, `@aneuhold
 - Updated workflow permissions to allow repository write access
 
 <!-- Link References -->
-[4.2.45]: https://github.com/aneuhold/ts-libs/compare/be-ts-db-lib-v4.2.44...be-ts-db-lib-v4.2.45
+[5.0.0]: https://github.com/aneuhold/ts-libs/compare/be-ts-db-lib-v4.2.44...be-ts-db-lib-v5.0.0
 [4.2.44]: https://github.com/aneuhold/ts-libs/compare/be-ts-db-lib-v4.2.43...be-ts-db-lib-v4.2.44
 [4.2.43]: https://github.com/aneuhold/ts-libs/compare/be-ts-db-lib-v4.2.42...be-ts-db-lib-v4.2.43
 [4.2.42]: https://github.com/aneuhold/ts-libs/compare/be-ts-db-lib-v4.2.41...be-ts-db-lib-v4.2.42
