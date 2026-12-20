@@ -1,6 +1,7 @@
-import type { NonogramKatanaUpgrade, User } from '@aneuhold/core-ts-db-lib';
+import type { NonogramKatanaUpgrade } from '@aneuhold/core-ts-db-lib';
 import { NonogramKatanaUpgrade_docType } from '@aneuhold/core-ts-db-lib';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
 import DashboardNonogramKatanaUpgradeValidator from '../../validators/dashboard/NonogramKatanaUpgradeValidator.js';
 import DashboardBaseWithUserIdRepository from './DashboardBaseWithUserIdRepository.js';
 
@@ -14,7 +15,7 @@ export default class DashboardNonogramKatanaUpgradeRepository extends DashboardB
     super(NonogramKatanaUpgrade_docType, new DashboardNonogramKatanaUpgradeValidator());
   }
 
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const upgradeRepo = DashboardNonogramKatanaUpgradeRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {

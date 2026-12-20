@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import { WorkoutMesocyclePlanningSettingsSchema } from '../../embedded-types/workout/MesocyclePlanningSettings.js';
 import { RequiredUserIdSchema } from '../../schemas/required-refs/RequiredUserId.js';
-import {
-  BaseDocumentWithTypeSchema,
-  BaseDocumentWithUpdatedAndCreatedDatesSchema
-} from '../BaseDocument.js';
+import { BaseDocumentWithTypeSchema, BaseDocumentWithAuditDatesSchema } from '../BaseDocument.js';
 
 /**
  * The docType value for WorkoutUserConfig documents.
@@ -26,7 +23,7 @@ export enum WorkoutEntitlement {
 export const WorkoutUserConfigSchema = z.object({
   ...BaseDocumentWithTypeSchema.shape,
   ...RequiredUserIdSchema.shape,
-  ...BaseDocumentWithUpdatedAndCreatedDatesSchema.shape,
+  ...BaseDocumentWithAuditDatesSchema.shape,
   docType: z.literal(WorkoutUserConfig_docType).default(WorkoutUserConfig_docType),
   /**
    * The user's entitlements, keyed by {@link WorkoutEntitlement}. A missing

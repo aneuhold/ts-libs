@@ -92,7 +92,7 @@ describe('WorkoutExerciseCalibrationRepository', () => {
         weight: 315
       });
 
-      await repo.update({
+      await repo.updateOne({
         _id: calibration._id,
         weight: 335
       });
@@ -123,7 +123,7 @@ describe('WorkoutExerciseCalibrationRepository', () => {
         weight: 95
       });
 
-      await repo.delete(calibration._id);
+      await repo.deleteOne(calibration._id);
 
       const retrieved = await repo.get({ _id: calibration._id });
       expect(retrieved).toBeNull();
@@ -163,7 +163,7 @@ describe('WorkoutExerciseCalibrationRepository', () => {
 
     it('should reject update without _id', async () => {
       await expect(
-        repo.update({
+        repo.updateOne({
           weight: 200
         })
       ).rejects.toThrow('No _id defined for WorkoutExerciseCalibration update');
@@ -189,7 +189,7 @@ describe('WorkoutExerciseCalibrationRepository', () => {
 
       const fakeExerciseId = '00000000-0000-7000-8000-000000000000';
       await expect(
-        repo.update({
+        repo.updateOne({
           _id: calibration._id,
           workoutExerciseId: fakeExerciseId
         })
@@ -217,7 +217,7 @@ describe('WorkoutExerciseCalibrationRepository', () => {
       });
 
       // Update exercise
-      await WorkoutExerciseRepository.getRepo().update({
+      await WorkoutExerciseRepository.getRepo().updateOne({
         _id: exercise._id,
         exerciseName: 'Weighted Plank'
       });

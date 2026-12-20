@@ -23,7 +23,7 @@ describe('Create operations', () => {
       return;
     }
 
-    await userRepo.delete(newUser._id);
+    await userRepo.deleteOne(newUser._id);
     // Task should be deleted
     const deletedTask = await taskRepo.get({ _id: newTask._id });
     expect(deletedTask).toBeFalsy();
@@ -64,7 +64,7 @@ describe('Get operations', () => {
       return;
     }
     otherUserConfig.collaborators.push(newUser._id);
-    await configRepo.update(otherUserConfig);
+    await configRepo.updateOne(otherUserConfig);
     otherUserTask.sharedWith.push(newUser._id);
     const insertResult2 = await taskRepo.insertNew(otherUserTask);
     expect(insertResult2).toBeTruthy();
@@ -101,7 +101,7 @@ describe('DbOperationMetaData tracking', () => {
 
     const meta = new DbOperationMetaData();
     // Update something unrelated
-    await taskRepo.update({ _id: newTask._id, title: 'Updated Label' }, meta);
+    await taskRepo.updateOne({ _id: newTask._id, title: 'Updated Label' }, meta);
 
     expect(meta.getAffectedUserIds().has(sharedUser._id)).toBe(true);
     expect(meta.getAffectedUserIds().has(newUser._id)).toBe(true);
@@ -116,7 +116,7 @@ describe('DbOperationMetaData tracking', () => {
     await taskRepo.insertNew(newTask);
 
     const meta = new DbOperationMetaData();
-    await taskRepo.delete(newTask._id, meta);
+    await taskRepo.deleteOne(newTask._id, meta);
 
     expect(meta.getAffectedUserIds().has(sharedUser._id)).toBe(true);
     expect(meta.getAffectedUserIds().has(newUser._id)).toBe(true);

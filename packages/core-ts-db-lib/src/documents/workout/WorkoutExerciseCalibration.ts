@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import { RequiredUserIdSchema } from '../../schemas/required-refs/RequiredUserId.js';
 import { UUIDSchema } from '../../schemas/UUIDSchema.js';
-import {
-  BaseDocumentWithTypeSchema,
-  BaseDocumentWithUpdatedAndCreatedDatesSchema
-} from '../BaseDocument.js';
+import { BaseDocumentWithTypeSchema, BaseDocumentWithAuditDatesSchema } from '../BaseDocument.js';
 
 /**
  * The docType value for WorkoutExerciseCalibration documents.
@@ -17,7 +14,7 @@ export const WorkoutExerciseCalibration_docType = 'workoutExerciseCalibration';
 export const WorkoutExerciseCalibrationSchema = z.object({
   ...BaseDocumentWithTypeSchema.shape,
   ...RequiredUserIdSchema.shape,
-  ...BaseDocumentWithUpdatedAndCreatedDatesSchema.shape,
+  ...BaseDocumentWithAuditDatesSchema.shape,
   docType: z
     .literal(WorkoutExerciseCalibration_docType)
     .default(WorkoutExerciseCalibration_docType),

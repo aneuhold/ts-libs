@@ -1,20 +1,17 @@
-import type {
-  BaseDocumentWithType,
-  BaseDocumentWithUpdatedAndCreatedDates
-} from '@aneuhold/core-ts-db-lib';
+import type { BaseDocumentWithAuditDates, BaseDocumentWithType } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
-import type { BulkWriteResult, DeleteResult, UpdateResult } from 'mongodb';
+import type { BulkWriteResult, DeleteResult, Filter, UpdateResult } from 'mongodb';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import CleanDocument from '../../util/DocumentCleaner.js';
 import type IValidator from '../../validators/BaseValidator.js';
-import BaseRepository from '../BaseRepository.js';
+import BaseRepositoryWithAuditDates from '../BaseRepositoryWithAuditDates.js';
 
 /**
  * A base repository for the `workout` collection.
  */
 export default abstract class WorkoutBaseRepository<
-  TBaseType extends BaseDocumentWithType & BaseDocumentWithUpdatedAndCreatedDates
-> extends BaseRepository<TBaseType> {
+  TBaseType extends BaseDocumentWithType & BaseDocumentWithAuditDates
+> extends BaseRepositoryWithAuditDates<TBaseType> {
   static #COLLECTION_NAME = 'workout';
 
   constructor(
@@ -22,14 +19,9 @@ export default abstract class WorkoutBaseRepository<
     validator: IValidator<TBaseType>,
     updateCleaner?: (doc: Partial<TBaseType>) => Partial<TBaseType>
   ) {
-    const defaultUpdateCleaner = (doc: Partial<TBaseType>) => {
-      updateCleaner?.(doc);
-      CleanDocument.docType(doc);
-      CleanDocument.createdDate(doc);
-      return doc;
-    };
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const defaultFilter = { docType } as Partial<TBaseType>;
+    const defaultUpdateCleaner = (doc: Partial<TBaseType>) =>
+      CleanDocument.docType(updateCleaner ? updateCleaner(doc) : doc);
+    const defaultFilter: Filter<BaseDocumentWithType> = { docType };
     super(WorkoutBaseRepository.#COLLECTION_NAME, validator, defaultFilter, defaultUpdateCleaner);
   }
 
@@ -57,13 +49,12 @@ export default abstract class WorkoutBaseRepository<
     return super.insertManyIfAbsent(newDocs, meta);
   }
 
-  override async update(
+  override async updateOne(
     updatedDoc: Partial<TBaseType>,
     meta?: DbOperationMetaData
   ): Promise<UpdateResult> {
     meta?.recordDocTypeTouched(this.docType);
-    updatedDoc.lastUpdatedDate = new Date();
-    return super.update(updatedDoc, meta);
+    return super.updateOne(updatedDoc, meta);
   }
 
   override async updateMany(
@@ -71,20 +62,25 @@ export default abstract class WorkoutBaseRepository<
     meta?: DbOperationMetaData
   ): Promise<BulkWriteResult> {
     meta?.recordDocTypeTouched(this.docType);
-    updatedDocs.forEach((doc) => {
-      doc.lastUpdatedDate = new Date();
-    });
     return super.updateMany(updatedDocs, meta);
   }
 
-  override async delete(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
+  override async deleteOne(
+    docId: UUID,
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<DeleteResult> {
     meta?.recordDocTypeTouched(this.docType);
-    return super.delete(docId, meta);
+    return super.deleteOne(docId, meta, isHardDelete);
   }
 
-  override async deleteList(docIds: UUID[], meta?: DbOperationMetaData): Promise<DeleteResult> {
+  override async deleteList(
+    docIds: UUID[],
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<DeleteResult> {
     meta?.recordDocTypeTouched(this.docType);
-    return super.deleteList(docIds, meta);
+    return super.deleteList(docIds, meta, isHardDelete);
   }
 
   override async deleteAll(meta?: DbOperationMetaData): Promise<DeleteResult> {

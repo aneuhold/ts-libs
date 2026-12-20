@@ -1,6 +1,7 @@
-import type { User, WorkoutMesocycle } from '@aneuhold/core-ts-db-lib';
+import type { WorkoutMesocycle } from '@aneuhold/core-ts-db-lib';
 import { WorkoutMesocycle_docType } from '@aneuhold/core-ts-db-lib';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
 import WorkoutMesocycleValidator from '../../validators/workout/MesocycleValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
 import WorkoutMicrocycleRepository from './WorkoutMicrocycleRepository.js';
@@ -15,11 +16,11 @@ export default class WorkoutMesocycleRepository extends WorkoutBaseWithUserIdRep
     super(WorkoutMesocycle_docType, new WorkoutMesocycleValidator());
   }
 
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const mesocycleRepo = WorkoutMesocycleRepository.getRepo();
     return {
-      deleteOne: async (userId) => {
-        await mesocycleRepo.deleteAllForUser(userId);
+      deleteOne: async (userId, meta) => {
+        await mesocycleRepo.deleteAllForUser(userId, meta);
       },
       deleteList: async (userIds, meta) => {
         await mesocycleRepo.deleteAllForUsers(userIds, meta);

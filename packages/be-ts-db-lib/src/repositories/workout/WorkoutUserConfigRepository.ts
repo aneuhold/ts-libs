@@ -1,7 +1,8 @@
-import type { User, WorkoutUserConfig } from '@aneuhold/core-ts-db-lib';
+import type { WorkoutUserConfig } from '@aneuhold/core-ts-db-lib';
 import { WorkoutUserConfig_docType, WorkoutUserConfigSchema } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
 import WorkoutUserConfigValidator from '../../validators/workout/UserConfigValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
 
@@ -19,7 +20,7 @@ export default class WorkoutUserConfigRepository extends WorkoutBaseWithUserIdRe
    * Gets the listeners for the user repository. A config is created for each
    * new user with workout access, and deleted with the user.
    */
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const userConfigRepo = WorkoutUserConfigRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {

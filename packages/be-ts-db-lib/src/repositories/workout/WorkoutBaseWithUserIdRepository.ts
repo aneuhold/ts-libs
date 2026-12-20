@@ -1,6 +1,6 @@
 import type {
   BaseDocumentWithType,
-  BaseDocumentWithUpdatedAndCreatedDates,
+  BaseDocumentWithAuditDates,
   RequiredUserId
 } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
@@ -14,7 +14,7 @@ import WorkoutBaseRepository from './WorkoutBaseRepository.js';
  * A base repository for the `workout` collection that requires a `userId`.
  */
 export default abstract class WorkoutBaseWithUserIdRepository<
-  TBaseType extends BaseDocumentWithType & BaseDocumentWithUpdatedAndCreatedDates & RequiredUserId
+  TBaseType extends BaseDocumentWithType & BaseDocumentWithAuditDates & RequiredUserId
 > extends WorkoutBaseRepository<TBaseType> {
   constructor(
     docType: string,
@@ -36,8 +36,7 @@ export default abstract class WorkoutBaseWithUserIdRepository<
   }
 
   async getAllForUsers(userIds: UUID[]): Promise<TBaseType[]> {
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const filter = { userId: { $in: userIds } } as Filter<TBaseType>;
+    const filter: Filter<RequiredUserId> = { userId: { $in: userIds } };
     return this.getListWithFilter(filter);
   }
 
@@ -70,7 +69,7 @@ export default abstract class WorkoutBaseWithUserIdRepository<
     return result;
   }
 
-  override async update(
+  override async updateOne(
     updatedDoc: Partial<TBaseType>,
     meta?: DbOperationMetaData
   ): Promise<UpdateResult> {
@@ -80,7 +79,7 @@ export default abstract class WorkoutBaseWithUserIdRepository<
         meta.addAffectedUserIds([docs[0].userId]);
       }
     }
-    return super.update(updatedDoc, meta);
+    return super.updateOne(updatedDoc, meta);
   }
 
   override async updateMany(
@@ -95,22 +94,30 @@ export default abstract class WorkoutBaseWithUserIdRepository<
     return super.updateMany(updatedDocs, meta);
   }
 
-  override async delete(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
+  override async deleteOne(
+    docId: UUID,
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<DeleteResult> {
     if (meta) {
       const docs = await this.fetchAndCacheDocsForMeta([docId], meta);
       if (docs.length > 0) {
         meta.addAffectedUserIds([docs[0].userId]);
       }
     }
-    return super.delete(docId, meta);
+    return super.deleteOne(docId, meta, isHardDelete);
   }
 
-  override async deleteList(docIds: UUID[], meta?: DbOperationMetaData): Promise<DeleteResult> {
+  override async deleteList(
+    docIds: UUID[],
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<DeleteResult> {
     if (meta) {
       const cachedDocs = await this.fetchAndCacheDocsForMeta(docIds, meta);
       meta.addAffectedUserIds(cachedDocs.map((doc) => doc.userId));
     }
-    return super.deleteList(docIds, meta);
+    return super.deleteList(docIds, meta, isHardDelete);
   }
 
   /**
@@ -124,19 +131,16 @@ export default abstract class WorkoutBaseWithUserIdRepository<
   }
 
   /**
-   * Deletes all documents for specific users.
+   * Hard-deletes all documents for specific users, soft-deleted ones
+   * included.
    *
    * @param userIds - The user IDs to delete documents for.
    * @param meta - Tracks database operation metadata for a single request.
    */
   async deleteAllForUsers(userIds: UUID[], meta?: DbOperationMetaData): Promise<DeleteResult> {
-    // This does mean we are retrieving all documents twice, because deleteList also fetches them.
-    // That isn't very efficient, but at the moment of writing this, it seemed fine because this
-    // operation shouldn't be used very often at all.
-    const docsForUsers = await this.getAllForUsers(userIds);
     meta?.recordDocTypeTouched(this.docType);
     meta?.addAffectedUserIds(userIds);
-    const docIds = docsForUsers.map((doc) => doc._id);
-    return this.deleteList(docIds, meta);
+    const filter: Filter<RequiredUserId> = { userId: { $in: userIds } };
+    return this.deleteListWithFilter(filter, meta, true);
   }
 }

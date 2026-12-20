@@ -1,8 +1,9 @@
-import type { DashboardUserConfig, User } from '@aneuhold/core-ts-db-lib';
+import type { DashboardUserConfig } from '@aneuhold/core-ts-db-lib';
 import { DashboardUserConfig_docType, DashboardUserConfigSchema } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { AnyBulkWriteOperation, BulkWriteResult, UpdateResult } from 'mongodb';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import CleanDocument from '../../util/DocumentCleaner.js';
 import DashboardUserConfigValidator from '../../validators/dashboard/UserConfigValidator.js';
@@ -26,7 +27,7 @@ export default class DashboardUserConfigRepository extends DashboardBaseWithUser
    *
    * @returns The listeners for the user repository.
    */
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const userConfigRepo = DashboardUserConfigRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {
@@ -127,13 +128,13 @@ export default class DashboardUserConfigRepository extends DashboardBaseWithUser
    * @param meta Tracks database operation metadata for a single request.
    * @returns The result of the update operation.
    */
-  override async update(
+  override async updateOne(
     updatedDoc: Partial<DashboardUserConfig>,
     meta?: DbOperationMetaData
   ): Promise<UpdateResult<DashboardUserConfig>> {
     // Get the config before the update
     const originalDoc = await super.get({ _id: updatedDoc._id });
-    const result = await super.update(updatedDoc, meta);
+    const result = await super.updateOne(updatedDoc, meta);
     if (originalDoc) {
       await this.#updateCollaboratorsIfNeeded([{ originalDoc, updatedDoc }]);
     }

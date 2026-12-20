@@ -68,7 +68,7 @@ describe('WorkoutMicrocycleRepository', () => {
       const newStartDate = new Date();
       newStartDate.setDate(newStartDate.getDate() + 7);
 
-      await repo.update({
+      await repo.updateOne({
         _id: microcycle._id,
         startDate: newStartDate
       });
@@ -90,7 +90,7 @@ describe('WorkoutMicrocycleRepository', () => {
         mesocycleId: mesocycle._id
       });
 
-      await repo.delete(microcycle._id);
+      await repo.deleteOne(microcycle._id);
 
       const retrieved = await repo.get({ _id: microcycle._id });
       expect(retrieved).toBeNull();
@@ -114,7 +114,7 @@ describe('WorkoutMicrocycleRepository', () => {
       const microcyclesBeforeDelete = await repo.getAllForUser(testUser._id);
       expect(microcyclesBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await mesocycleRepo.delete(mesocycle._id);
+      await mesocycleRepo.deleteOne(mesocycle._id);
 
       const microcycle1Retrieved = await repo.get({ _id: microcycle1._id });
       const microcycle2Retrieved = await repo.get({ _id: microcycle2._id });
@@ -139,7 +139,7 @@ describe('WorkoutMicrocycleRepository', () => {
       const microcyclesBeforeDelete = await repo.getAllForUser(testUser._id);
       expect(microcyclesBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await userRepo.delete(testUser._id);
+      await userRepo.deleteOne(testUser._id);
 
       const microcycle1Retrieved = await repo.get({ _id: microcycle1._id });
       const microcycle2Retrieved = await repo.get({ _id: microcycle2._id });
@@ -186,7 +186,7 @@ describe('WorkoutMicrocycleRepository', () => {
 
     it('should reject update without _id', async () => {
       await expect(
-        repo.update({
+        repo.updateOne({
           startDate: new Date()
         })
       ).rejects.toThrow('No _id defined for WorkoutMicrocycle update.');
@@ -203,7 +203,7 @@ describe('WorkoutMicrocycleRepository', () => {
       const fakeMesocycleId = DocumentService.generateID();
 
       await expect(
-        repo.update({
+        repo.updateOne({
           _id: microcycle._id,
           workoutMesocycleId: fakeMesocycleId
         })

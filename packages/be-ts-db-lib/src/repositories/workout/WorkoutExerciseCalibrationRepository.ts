@@ -1,7 +1,9 @@
-import type { User, WorkoutExercise, WorkoutExerciseCalibration } from '@aneuhold/core-ts-db-lib';
+import type { WorkoutExerciseCalibration } from '@aneuhold/core-ts-db-lib';
 import { WorkoutExerciseCalibration_docType } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
+import type WorkoutExerciseRepository from './WorkoutExerciseRepository.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import WorkoutExerciseCalibrationValidator from '../../validators/workout/ExerciseCalibrationValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
@@ -16,7 +18,7 @@ export default class WorkoutExerciseCalibrationRepository extends WorkoutBaseWit
     super(WorkoutExerciseCalibration_docType, new WorkoutExerciseCalibrationValidator());
   }
 
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const calibrationRepo = WorkoutExerciseCalibrationRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {
@@ -28,14 +30,14 @@ export default class WorkoutExerciseCalibrationRepository extends WorkoutBaseWit
     };
   }
 
-  static getListenersForExerciseRepo(): RepoListeners<WorkoutExercise> {
+  static getListenersForExerciseRepo(): RepoListeners<WorkoutExerciseRepository> {
     const calibrationRepo = WorkoutExerciseCalibrationRepository.getRepo();
     return {
-      deleteOne: async (exerciseId, meta) => {
-        await calibrationRepo.deleteAllForExercise(exerciseId, meta);
+      deleteOne: async (exerciseId, meta, isHardDelete) => {
+        await calibrationRepo.deleteAllForExercise(exerciseId, meta, isHardDelete);
       },
-      deleteList: async (exerciseIds, meta) => {
-        await calibrationRepo.deleteAllForExercises(exerciseIds, meta);
+      deleteList: async (exerciseIds, meta, isHardDelete) => {
+        await calibrationRepo.deleteAllForExercises(exerciseIds, meta, isHardDelete);
       }
     };
   }
@@ -53,9 +55,15 @@ export default class WorkoutExerciseCalibrationRepository extends WorkoutBaseWit
    *
    * @param exerciseId - The exercise ID to delete calibrations for.
    * @param meta - Tracks database operation metadata for a single request.
+   * @param isHardDelete - Removes the calibrations from the collection instead of
+   * soft-deleting them.
    */
-  async deleteAllForExercise(exerciseId: UUID, meta?: DbOperationMetaData): Promise<void> {
-    await this.deleteAllForExercises([exerciseId], meta);
+  async deleteAllForExercise(
+    exerciseId: UUID,
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<void> {
+    await this.deleteAllForExercises([exerciseId], meta, isHardDelete);
   }
 
   /**
@@ -63,21 +71,19 @@ export default class WorkoutExerciseCalibrationRepository extends WorkoutBaseWit
    *
    * @param exerciseIds - The exercise IDs to delete calibrations for.
    * @param meta - Tracks database operation metadata for a single request.
+   * @param isHardDelete - Removes the calibrations from the collection instead of
+   * soft-deleting them.
    */
-  async deleteAllForExercises(exerciseIds: UUID[], meta?: DbOperationMetaData): Promise<void> {
-    const calibrationsForExercises = await (
-      await this.getCollection()
-    )
-      .find({
-        workoutExerciseId: { $in: exerciseIds },
-        docType: WorkoutExerciseCalibration_docType
-      })
-      .toArray();
-
-    const docIds = calibrationsForExercises.map((doc) => doc._id);
-    if (docIds.length > 0) {
-      await this.deleteList(docIds, meta);
-    }
+  async deleteAllForExercises(
+    exerciseIds: UUID[],
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<void> {
+    await this.deleteListWithFilter(
+      { workoutExerciseId: { $in: exerciseIds } },
+      meta,
+      isHardDelete
+    );
   }
 
   protected setupSubscribers(): void {}

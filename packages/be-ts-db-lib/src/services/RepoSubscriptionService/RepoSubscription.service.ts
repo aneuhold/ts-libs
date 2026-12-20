@@ -1,5 +1,4 @@
-import type { BaseDocument } from '@aneuhold/core-ts-db-lib';
-import type { RepoSubscribers } from './types.js';
+import type { RepoSubscribers, SubscribableRepo } from './types.js';
 
 /**
  * A subscription service that allows repositories to subscribe to events
@@ -10,7 +9,7 @@ export default class RepoSubscriptionService {
    * A utility method to get a default empty set of subscribers for a
    * repository.
    */
-  static getDefaultSubscribers<TDocType extends BaseDocument>(): RepoSubscribers<TDocType> {
+  static getDefaultSubscribers<TRepo extends SubscribableRepo>(): RepoSubscribers<TRepo> {
     return {
       insertNew: [],
       insertMany: [],

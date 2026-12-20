@@ -1,5 +1,4 @@
 import type { BaseDocument } from '@aneuhold/core-ts-db-lib';
-import type { DeepPartial } from '@aneuhold/core-ts-lib';
 import type { UUID } from 'crypto';
 import type {
   AnyBulkWriteOperation,
@@ -11,7 +10,11 @@ import type {
   UpdateResult
 } from 'mongodb';
 import RepoSubscriptionService from '../services/RepoSubscriptionService/RepoSubscription.service.js';
-import type { RepoListeners, RepoSubscribers } from '../services/RepoSubscriptionService/types.js';
+import type {
+  RepoListeners,
+  RepoSubscribers,
+  SubscribableRepo
+} from '../services/RepoSubscriptionService/types.js';
 import type DbOperationMetaData from '../util/DbOperationMetaData.js';
 import DocumentCleaner from '../util/DocumentCleaner.js';
 import DocumentDb from '../util/DocumentDb.js';
@@ -25,13 +28,15 @@ import type IValidator from '../validators/BaseValidator.js';
  *
  * @template TBaseType - The type of the documents in the collection.
  */
-export default abstract class BaseRepository<TBaseType extends BaseDocument> {
+export default abstract class BaseRepository<
+  TBaseType extends BaseDocument
+> implements SubscribableRepo {
   protected collectionName: string;
 
   #getCollectionPromise?: Promise<Collection<TBaseType>>;
 
-  protected subscribers: RepoSubscribers<TBaseType> =
-    RepoSubscriptionService.getDefaultSubscribers<TBaseType>();
+  protected subscribers: RepoSubscribers<BaseRepository<TBaseType>> =
+    RepoSubscriptionService.getDefaultSubscribers();
 
   /**
    * Constructs a new base repository.
@@ -44,7 +49,7 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
   constructor(
     collectionName: string,
     private validator: IValidator<TBaseType>,
-    private defaultFilter?: Partial<TBaseType>,
+    private defaultFilter?: Filter<TBaseType>,
     private defaultUpdateCleaner?: (doc: Partial<TBaseType>) => Partial<TBaseType>
   ) {
     this.collectionName = collectionName;
@@ -56,10 +61,13 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
    *
    * @param listeners - The listeners to register.
    */
-  subscribeToChanges(listeners: RepoListeners<TBaseType>) {
-    const { insertNew, updateOne, updateMany, deleteOne, deleteList } = listeners;
+  subscribeToChanges(listeners: RepoListeners<BaseRepository<TBaseType>>) {
+    const { insertNew, insertMany, updateOne, updateMany, deleteOne, deleteList } = listeners;
     if (insertNew) {
       this.subscribers.insertNew.push(insertNew);
+    }
+    if (insertMany) {
+      this.subscribers.insertMany.push(insertMany);
     }
     if (updateOne) {
       this.subscribers.updateOne.push(updateOne);
@@ -166,14 +174,9 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
    * @param filter - The filter to apply.
    * @returns The matching document or null if no document was found.
    */
-  async get(filter: DeepPartial<TBaseType>): Promise<TBaseType | null> {
+  async get(filter: Filter<TBaseType>): Promise<TBaseType | null> {
     const collection = await this.getCollection();
-    const result = await collection.findOne(
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      this.getFilterWithDefault(filter as Filter<TBaseType>)
-    );
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    return result as TBaseType | null;
+    return collection.findOne<TBaseType>(this.getFilterWithDefault(filter));
   }
 
   /**
@@ -183,9 +186,7 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
    */
   async getAll(): Promise<TBaseType[]> {
     const collection = await this.getCollection();
-    const result = await collection.find(this.getFilterWithDefault()).toArray();
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    return result as unknown as TBaseType[];
+    return collection.find<TBaseType>(this.getFilterWithDefault()).toArray();
   }
 
   /**
@@ -209,14 +210,8 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
    */
   async getList(docIds: UUID[]): Promise<TBaseType[]> {
     const collection = await this.getCollection();
-    const result = await collection
-      .find(
-        // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        this.getFilterWithDefault({ _id: { $in: docIds } } as Filter<TBaseType>)
-      )
-      .toArray();
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    return result as TBaseType[];
+    const idFilter: Filter<BaseDocument> = { _id: { $in: docIds } };
+    return collection.find<TBaseType>(this.getFilterWithDefault(idFilter)).toArray();
   }
 
   /**
@@ -227,9 +222,7 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
    */
   async getListWithFilter(filter: Filter<TBaseType>): Promise<TBaseType[]> {
     const collection = await this.getCollection();
-    const result = await collection.find(this.getFilterWithDefault(filter)).toArray();
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    return result as TBaseType[];
+    return collection.find<TBaseType>(this.getFilterWithDefault(filter)).toArray();
   }
 
   /**
@@ -239,11 +232,11 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
    * @param meta - Tracks database operation metadata for a single request.
    * @returns The result of the delete operation.
    */
-  async delete(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
+  async deleteOne(docId: UUID, meta?: DbOperationMetaData): Promise<DeleteResult> {
     const collection = await this.getCollection();
     await Promise.all(this.subscribers.deleteOne.map((subscriber) => subscriber(docId, meta)));
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    return collection.deleteOne({ _id: docId } as Filter<TBaseType>);
+    const idFilter: Filter<BaseDocument> = { _id: docId };
+    return collection.deleteOne(idFilter);
   }
 
   /**
@@ -255,10 +248,8 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
    */
   async deleteList(docIds: UUID[], meta?: DbOperationMetaData): Promise<DeleteResult> {
     const collection = await this.getCollection();
-    const deleteResult = collection.deleteMany(
-      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-      { _id: { $in: docIds } } as Filter<TBaseType>
-    );
+    const idFilter: Filter<BaseDocument> = { _id: { $in: docIds } };
+    const deleteResult = collection.deleteMany(idFilter);
     await Promise.all(this.subscribers.deleteList.map((subscriber) => subscriber(docIds, meta)));
     return deleteResult;
   }
@@ -282,7 +273,10 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
    * @param meta - Tracks database operation metadata for a single request.
    * @returns The result of the update operation.
    */
-  async update(updatedDoc: Partial<TBaseType>, meta?: DbOperationMetaData): Promise<UpdateResult> {
+  async updateOne(
+    updatedDoc: Partial<TBaseType>,
+    meta?: DbOperationMetaData
+  ): Promise<UpdateResult> {
     const collection = await this.getCollection();
     await this.validator.validateUpdateObject(updatedDoc, meta);
 
@@ -290,8 +284,8 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
 
     const cleanedDoc = this.#cleanUpdateObject(updatedDoc);
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const result = collection.updateOne({ _id: docId } as Filter<TBaseType>, { $set: cleanedDoc });
+    const idFilter: Filter<BaseDocument> = { _id: docId };
+    const result = collection.updateOne(idFilter, { $set: cleanedDoc });
     await Promise.all(this.subscribers.updateOne.map((subscriber) => subscriber(updatedDoc, meta)));
     return result;
   }
@@ -312,17 +306,15 @@ export default abstract class BaseRepository<TBaseType extends BaseDocument> {
     const collection = await this.getCollection();
     await Promise.all(updatedDocs.map((doc) => this.validator.validateUpdateObject(doc, meta)));
 
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const bulkOps = updatedDocs.map((doc) => {
-      const docId = doc._id;
-      const cleanedDoc = this.#cleanUpdateObject(doc);
+    const bulkOps: AnyBulkWriteOperation<TBaseType>[] = updatedDocs.map((doc) => {
+      const idFilter: Filter<BaseDocument> = { _id: doc._id };
       return {
         updateOne: {
-          filter: { _id: docId },
-          update: { $set: cleanedDoc }
+          filter: idFilter,
+          update: { $set: this.#cleanUpdateObject(doc) }
         }
       };
-    }) as AnyBulkWriteOperation<TBaseType>[];
+    });
 
     await Promise.all(
       this.subscribers.updateMany.map((subscriber) => subscriber(updatedDocs, meta))

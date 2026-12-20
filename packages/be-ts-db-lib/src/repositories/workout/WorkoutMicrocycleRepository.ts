@@ -1,7 +1,9 @@
-import type { User, WorkoutMesocycle, WorkoutMicrocycle } from '@aneuhold/core-ts-db-lib';
+import type { WorkoutMicrocycle } from '@aneuhold/core-ts-db-lib';
 import { WorkoutMicrocycle_docType } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
+import type WorkoutMesocycleRepository from './WorkoutMesocycleRepository.js';
 import type DbOperationMetaData from '../../util/DbOperationMetaData.js';
 import WorkoutMicrocycleValidator from '../../validators/workout/MicrocycleValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
@@ -17,7 +19,7 @@ export default class WorkoutMicrocycleRepository extends WorkoutBaseWithUserIdRe
     super(WorkoutMicrocycle_docType, new WorkoutMicrocycleValidator());
   }
 
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const microcycleRepo = WorkoutMicrocycleRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {
@@ -29,14 +31,14 @@ export default class WorkoutMicrocycleRepository extends WorkoutBaseWithUserIdRe
     };
   }
 
-  static getListenersForMesocycleRepo(): RepoListeners<WorkoutMesocycle> {
+  static getListenersForMesocycleRepo(): RepoListeners<WorkoutMesocycleRepository> {
     const microcycleRepo = WorkoutMicrocycleRepository.getRepo();
     return {
-      deleteOne: async (mesocycleId, meta) => {
-        await microcycleRepo.deleteAllForMesocycle(mesocycleId, meta);
+      deleteOne: async (mesocycleId, meta, isHardDelete) => {
+        await microcycleRepo.deleteAllForMesocycle(mesocycleId, meta, isHardDelete);
       },
-      deleteList: async (mesocycleIds, meta) => {
-        await microcycleRepo.deleteAllForMesocycles(mesocycleIds, meta);
+      deleteList: async (mesocycleIds, meta, isHardDelete) => {
+        await microcycleRepo.deleteAllForMesocycles(mesocycleIds, meta, isHardDelete);
       }
     };
   }
@@ -53,9 +55,15 @@ export default class WorkoutMicrocycleRepository extends WorkoutBaseWithUserIdRe
    *
    * @param mesocycleId - The mesocycle ID to delete microcycles for.
    * @param meta - Tracks database operation metadata for a single request.
+   * @param isHardDelete - Removes the microcycles from the collection instead of
+   * soft-deleting them.
    */
-  async deleteAllForMesocycle(mesocycleId: UUID, meta?: DbOperationMetaData): Promise<void> {
-    await this.deleteAllForMesocycles([mesocycleId], meta);
+  async deleteAllForMesocycle(
+    mesocycleId: UUID,
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<void> {
+    await this.deleteAllForMesocycles([mesocycleId], meta, isHardDelete);
   }
 
   /**
@@ -63,21 +71,19 @@ export default class WorkoutMicrocycleRepository extends WorkoutBaseWithUserIdRe
    *
    * @param mesocycleIds - The mesocycle IDs to delete microcycles for.
    * @param meta - Tracks database operation metadata for a single request.
+   * @param isHardDelete - Removes the microcycles from the collection instead of
+   * soft-deleting them.
    */
-  async deleteAllForMesocycles(mesocycleIds: UUID[], meta?: DbOperationMetaData): Promise<void> {
-    const microcyclesForMesocycles = await (
-      await this.getCollection()
-    )
-      .find({
-        workoutMesocycleId: { $in: mesocycleIds },
-        docType: WorkoutMicrocycle_docType
-      })
-      .toArray();
-
-    const docIds = microcyclesForMesocycles.map((doc) => doc._id);
-    if (docIds.length > 0) {
-      await this.deleteList(docIds, meta);
-    }
+  async deleteAllForMesocycles(
+    mesocycleIds: UUID[],
+    meta?: DbOperationMetaData,
+    isHardDelete = false
+  ): Promise<void> {
+    await this.deleteListWithFilter(
+      { workoutMesocycleId: { $in: mesocycleIds } },
+      meta,
+      isHardDelete
+    );
   }
 
   protected setupSubscribers(): void {

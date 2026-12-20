@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## 🔖 [6.0.0] (2026-12-19)
+
+### ✅ Added
+
+- Added an optional `deletedDate` field to `BaseDocumentWithAuditDatesSchema` for soft deletes.
+- Added the audit date fields (`createdDate`, `lastUpdatedDate`, `deletedDate`) to all workout documents.
+
+### 🏗️ Changed
+
+- *Breaking Change:* Renamed `BaseDocumentWithUpdatedAndCreatedDatesSchema` to `BaseDocumentWithAuditDatesSchema` and the `BaseDocumentWithUpdatedAndCreatedDates` type to `BaseDocumentWithAuditDates`.
+
 ## 🔖 [5.1.3] (2026-12-12)
 
 ### 🏗️ Changed
@@ -575,6 +586,7 @@ Updated dependency: now requires `@aneuhold/core-ts-lib@^2.3.11`.
 - Updated workflow permissions to allow repository write access
 
 <!-- Link References -->
+[6.0.0]: https://github.com/aneuhold/ts-libs/compare/core-ts-db-lib-v5.1.3...core-ts-db-lib-v6.0.0
 [5.1.3]: https://github.com/aneuhold/ts-libs/compare/core-ts-db-lib-v5.1.2...core-ts-db-lib-v5.1.3
 [5.1.2]: https://github.com/aneuhold/ts-libs/compare/core-ts-db-lib-v5.1.1...core-ts-db-lib-v5.1.2
 [5.1.1]: https://github.com/aneuhold/ts-libs/compare/core-ts-db-lib-v5.1.0...core-ts-db-lib-v5.1.1

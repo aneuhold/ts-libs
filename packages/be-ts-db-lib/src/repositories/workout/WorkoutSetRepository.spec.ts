@@ -97,7 +97,7 @@ describe('WorkoutSetRepository', () => {
         actualReps: 10
       });
 
-      await repo.update({
+      await repo.updateOne({
         _id: set._id,
         actualWeight: 120,
         actualReps: 8
@@ -124,7 +124,7 @@ describe('WorkoutSetRepository', () => {
         actualReps: 10
       });
 
-      await repo.delete(set._id);
+      await repo.deleteOne(set._id);
 
       const retrieved = await repo.get({ _id: set._id });
       expect(retrieved).toBeNull();
@@ -155,7 +155,7 @@ describe('WorkoutSetRepository', () => {
       const setsBeforeDelete = await repo.getAllForUser(testUser._id);
       expect(setsBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await sessionExerciseRepo.delete(sessionExercise._id);
+      await sessionExerciseRepo.deleteOne(sessionExercise._id);
 
       const set1Retrieved = await repo.get({ _id: set1._id });
       const set2Retrieved = await repo.get({ _id: set2._id });
@@ -187,7 +187,7 @@ describe('WorkoutSetRepository', () => {
       const setsBeforeDelete = await repo.getAllForUser(testUser._id);
       expect(setsBeforeDelete.length).toBeGreaterThanOrEqual(2);
 
-      await userRepo.delete(testUser._id);
+      await userRepo.deleteOne(testUser._id);
 
       const set1Retrieved = await repo.get({ _id: set1._id });
       const set2Retrieved = await repo.get({ _id: set2._id });
@@ -231,7 +231,7 @@ describe('WorkoutSetRepository', () => {
 
     it('should reject update without _id', async () => {
       await expect(
-        repo.update({
+        repo.updateOne({
           actualWeight: 100
         })
       ).rejects.toThrow('No _id defined for WorkoutSet update.');

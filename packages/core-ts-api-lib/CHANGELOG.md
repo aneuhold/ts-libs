@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## 🔖 [4.0.6] (2026-12-19)
+
+### ✅ Added
+
+- Added `updatedAfter` to workout get options, which returns only documents (soft-deleted included) with a `lastUpdatedDate` later than the given date.
+- Added `syncDate` to `ProjectWorkoutPrimaryOutput`, the server time up to which the response is current.
+- Exported the `ProjectWorkoutPrimaryEndpointGetOptionsBase` type.
+
+### 🏗️ Changed
+
+- Every workout get option except `exerciseCTOs` and `muscleGroupVolumeCTOs` now uses `ProjectWorkoutPrimaryEndpointGetOptionsBase` (`all` and `updatedAfter`), replacing the per-type filters such as `objectFilter`, `active`, `completed`, and date range options.
+
 ## 🔖 [4.0.5] (2026-12-12)
 
 ### 🏗️ Changed
@@ -530,6 +542,7 @@ No direct code changes; version bump for compatibility.
 - Updated workflow permissions to allow repository write access
 
 <!-- Link References -->
+[4.0.6]: https://github.com/aneuhold/ts-libs/compare/core-ts-api-lib-v4.0.5...core-ts-api-lib-v4.0.6
 [4.0.5]: https://github.com/aneuhold/ts-libs/compare/core-ts-api-lib-v4.0.4...core-ts-api-lib-v4.0.5
 [4.0.4]: https://github.com/aneuhold/ts-libs/compare/core-ts-api-lib-v4.0.3...core-ts-api-lib-v4.0.4
 [4.0.3]: https://github.com/aneuhold/ts-libs/compare/core-ts-api-lib-v4.0.2...core-ts-api-lib-v4.0.3

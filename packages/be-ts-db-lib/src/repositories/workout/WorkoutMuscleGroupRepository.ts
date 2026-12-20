@@ -1,8 +1,4 @@
-import type {
-  User,
-  WorkoutMuscleGroup,
-  WorkoutMuscleGroupVolumeCTO
-} from '@aneuhold/core-ts-db-lib';
+import type { WorkoutMuscleGroup, WorkoutMuscleGroupVolumeCTO } from '@aneuhold/core-ts-db-lib';
 import {
   WorkoutExercise_docType,
   WorkoutMesocycle_docType,
@@ -14,6 +10,7 @@ import {
 } from '@aneuhold/core-ts-db-lib';
 import type { UUID } from 'crypto';
 import type { RepoListeners } from '../../services/RepoSubscriptionService/types.js';
+import type UserRepository from '../common/UserRepository.js';
 import WorkoutMuscleGroupValidator from '../../validators/workout/MuscleGroupValidator.js';
 import WorkoutBaseWithUserIdRepository from './WorkoutBaseWithUserIdRepository.js';
 
@@ -30,7 +27,7 @@ export default class WorkoutMuscleGroupRepository extends WorkoutBaseWithUserIdR
     super(WorkoutMuscleGroup_docType, new WorkoutMuscleGroupValidator());
   }
 
-  static getListenersForUserRepo(): RepoListeners<User> {
+  static getListenersForUserRepo(): RepoListeners<UserRepository> {
     const muscleGroupRepo = WorkoutMuscleGroupRepository.getRepo();
     return {
       deleteOne: async (userId, meta) => {
@@ -90,6 +87,7 @@ export default class WorkoutMuscleGroupRepository extends WorkoutBaseWithUserIdR
         {
           $match: {
             docType: WorkoutMesocycle_docType,
+            deletedDate: null,
             userId,
             completedDate: { $type: 'date' }
           }
@@ -107,7 +105,8 @@ export default class WorkoutMuscleGroupRepository extends WorkoutBaseWithUserIdR
               {
                 $match: {
                   $expr: { $eq: ['$workoutMesocycleId', '$$mesoId'] },
-                  docType: WorkoutMicrocycle_docType
+                  docType: WorkoutMicrocycle_docType,
+                  deletedDate: null
                 }
               },
               { $sort: { startDate: 1 } }
@@ -126,7 +125,8 @@ export default class WorkoutMuscleGroupRepository extends WorkoutBaseWithUserIdR
               {
                 $match: {
                   $expr: { $eq: ['$workoutMicrocycleId', '$$microId'] },
-                  docType: WorkoutSession_docType
+                  docType: WorkoutSession_docType,
+                  deletedDate: null
                 }
               }
             ],
@@ -144,7 +144,8 @@ export default class WorkoutMuscleGroupRepository extends WorkoutBaseWithUserIdR
               {
                 $match: {
                   $expr: { $eq: ['$workoutSessionId', '$$sessId'] },
-                  docType: WorkoutSessionExercise_docType
+                  docType: WorkoutSessionExercise_docType,
+                  deletedDate: null
                 }
               }
             ],
@@ -162,7 +163,8 @@ export default class WorkoutMuscleGroupRepository extends WorkoutBaseWithUserIdR
               {
                 $match: {
                   $expr: { $eq: ['$_id', '$$exId'] },
-                  docType: WorkoutExercise_docType
+                  docType: WorkoutExercise_docType,
+                  deletedDate: null
                 }
               }
             ],

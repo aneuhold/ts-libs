@@ -1,5 +1,4 @@
 import type {
-  CycleType,
   WorkoutEquipmentType,
   WorkoutExercise,
   WorkoutExerciseCalibration,
@@ -16,18 +15,18 @@ import type {
 import type { UUID } from 'crypto';
 
 /**
- * Base options for getting documents.
+ * Base options for getting documents in the workout project.
  */
-interface GetOptionsBase<T> {
+export interface ProjectWorkoutPrimaryEndpointGetOptionsBase {
   /**
-   * Get all documents of this type if true.
+   * Get all documents of this type if true. Takes precedence over other options.
    */
   all?: boolean;
   /**
-   * Filter documents by matching partial properties.
-   * This allows filtering by any document field.
+   * When set, only documents whose `lastUpdatedDate` is later than this date
+   * are returned, soft-deleted documents included.
    */
-  objectFilter?: Partial<T>;
+  updatedAfter?: Date;
 }
 
 /**
@@ -36,115 +35,41 @@ interface GetOptionsBase<T> {
 export interface ProjectWorkoutPrimaryEndpointOptions {
   get?: {
     /**
-     * Get mesocycles with optional filters.
+     * Get mesocycles.
      */
-    mesocycles?: GetOptionsBase<WorkoutMesocycle> & {
-      /**
-       * Get only the active (uncompleted) mesocycle.
-       */
-      active?: boolean;
-      /**
-       * Get only completed mesocycles.
-       */
-      completed?: boolean;
-      /**
-       * Filter by specific cycle types.
-       */
-      cycleTypes?: CycleType[];
-      /**
-       * Get mesocycles completed after this date.
-       */
-      completedAfter?: Date;
-      /**
-       * Get mesocycles completed before this date.
-       */
-      completedBefore?: Date;
-    };
+    mesocycles?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
-     * Get microcycles with optional filters.
+     * Get microcycles.
      */
-    microcycles?: GetOptionsBase<WorkoutMicrocycle> & {
-      /**
-       * Get microcycles starting on or after this date.
-       */
-      startDateFrom?: Date;
-      /**
-       * Get microcycles starting on or before this date.
-       */
-      startDateTo?: Date;
-      /**
-       * Get microcycles ending on or after this date.
-       */
-      endDateFrom?: Date;
-      /**
-       * Get microcycles ending on or before this date.
-       */
-      endDateTo?: Date;
-    };
+    microcycles?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
-     * Get sessions with optional filters.
+     * Get sessions.
      */
-    sessions?: GetOptionsBase<WorkoutSession> & {
-      /**
-       * Get only completed sessions.
-       */
-      completed?: boolean;
-      /**
-       * Get only incomplete sessions.
-       */
-      incomplete?: boolean;
-      /**
-       * Get sessions starting on or after this date.
-       */
-      startTimeFrom?: Date;
-      /**
-       * Get sessions starting on or before this date.
-       */
-      startTimeTo?: Date;
-    };
+    sessions?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
-     * Get session exercises with optional filters.
+     * Get session exercises.
      */
-    sessionExercises?: GetOptionsBase<WorkoutSessionExercise> & {
-      /**
-       * Get only recovery exercises.
-       */
-      recoveryOnly?: boolean;
-    };
+    sessionExercises?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
-     * Get sets with optional filters.
+     * Get sets.
      */
-    sets?: GetOptionsBase<WorkoutSet>;
+    sets?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
-     * Get exercises with optional filters.
+     * Get exercises.
      */
-    exercises?: GetOptionsBase<WorkoutExercise> & {
-      /**
-       * Filter by exercises targeting specific muscle groups (primary or secondary).
-       */
-      muscleGroupIds?: UUID[];
-    };
+    exercises?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
-     * Get exercise calibrations with optional filters.
+     * Get exercise calibrations.
      */
-    exerciseCalibrations?: GetOptionsBase<WorkoutExerciseCalibration> & {
-      /**
-       * Limit to the N most recent calibrations.
-       */
-      mostRecent?: number;
-      /**
-       * Get calibrations recorded after this date.
-       */
-      recordedAfter?: Date;
-    };
+    exerciseCalibrations?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get muscle groups.
      */
-    muscleGroups?: GetOptionsBase<WorkoutMuscleGroup>;
+    muscleGroups?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get equipment types.
      */
-    equipmentTypes?: GetOptionsBase<WorkoutEquipmentType>;
+    equipmentTypes?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
     /**
      * Get the requesting user's workout config.
      */
@@ -152,15 +77,11 @@ export interface ProjectWorkoutPrimaryEndpointOptions {
     /**
      * Get exercise CTOs (bundled exercise + equipment + calibration + set data).
      */
-    exerciseCTOs?: {
-      all?: boolean;
-    };
+    exerciseCTOs?: { all?: boolean };
     /**
      * Get muscle group volume CTOs (bundled muscle group + mesocycle history).
      */
-    muscleGroupVolumeCTOs?: {
-      all?: boolean;
-    };
+    muscleGroupVolumeCTOs?: { all?: boolean };
   };
   insert?: {
     /**
@@ -294,6 +215,10 @@ export interface ProjectWorkoutPrimaryInput {
  * Represents the output of the workout app primary endpoint.
  */
 export interface ProjectWorkoutPrimaryOutput {
+  /**
+   * The server time up to which the documents in this response are current.
+   */
+  syncDate: Date;
   mesocycles?: WorkoutMesocycle[];
   microcycles?: WorkoutMicrocycle[];
   sessions?: WorkoutSession[];

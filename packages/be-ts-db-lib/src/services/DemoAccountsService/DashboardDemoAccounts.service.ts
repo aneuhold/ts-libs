@@ -78,7 +78,7 @@ export default class DashboardDemoAccountsService {
     if (isNew) {
       await cfgRepo.insertNew(cfg);
     } else {
-      await cfgRepo.update(cfg);
+      await cfgRepo.updateOne(cfg);
     }
   }
 

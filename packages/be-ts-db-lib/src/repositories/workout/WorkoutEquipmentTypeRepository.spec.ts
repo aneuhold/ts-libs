@@ -45,7 +45,7 @@ describe('WorkoutEquipmentTypeRepository', () => {
       const testUser = await workoutTestUtil.insertUser('WorkoutEquipmentTypeRepository');
       const equipment = await workoutTestUtil.insertEquipmentType(testUser._id, 'Dumbbell');
 
-      await repo.update({
+      await repo.updateOne({
         _id: equipment._id,
         weightOptions: [10, 15, 20, 25, 30]
       });
@@ -75,7 +75,7 @@ describe('WorkoutEquipmentTypeRepository', () => {
 
     it('should reject update without _id', async () => {
       await expect(
-        repo.update({
+        repo.updateOne({
           title: 'Test'
         })
       ).rejects.toThrow('No _id defined for WorkoutEquipmentType update');
@@ -92,7 +92,7 @@ describe('WorkoutEquipmentTypeRepository', () => {
 
       await expect(
         // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-        repo.update(invalidUpdate as unknown as WorkoutEquipmentType)
+        repo.updateOne(invalidUpdate as unknown as WorkoutEquipmentType)
       ).rejects.toThrow('Schema validation failed');
     });
   });

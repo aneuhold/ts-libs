@@ -1,3 +1,5 @@
+import { GOOGLE_CLIENT_ID } from './constants/googleClientId.js';
+import { workoutEntitlementDefinitions } from './constants/workoutEntitlementDefinitions.js';
 import type { WorkoutExerciseCTO } from './ctos/workout/WorkoutExerciseCTO.js';
 import { WorkoutExerciseCTOSchema } from './ctos/workout/WorkoutExerciseCTO.js';
 import type {
@@ -7,20 +9,17 @@ import type {
 import { WorkoutMuscleGroupVolumeCTOSchema } from './ctos/workout/WorkoutMuscleGroupVolumeCTO.js';
 import type {
   BaseDocument,
+  BaseDocumentWithAuditDates,
   BaseDocumentWithType,
-  BaseDocumentWithUpdatedAndCreatedDates,
   DocumentMap
 } from './documents/BaseDocument.js';
 import {
   BaseDocumentSchema,
-  BaseDocumentWithTypeSchema,
-  BaseDocumentWithUpdatedAndCreatedDatesSchema
+  BaseDocumentWithAuditDatesSchema,
+  BaseDocumentWithTypeSchema
 } from './documents/BaseDocument.js';
 import type { User, UserCTO } from './documents/common/User.js';
 import { UserCTOSchema, UserSchema } from './documents/common/User.js';
-import ProjectName from './embedded-types/common/ProjectName.js';
-import type { RefreshTokenHash } from './embedded-types/common/RefreshTokenHash.js';
-import { RefreshTokenHashSchema } from './embedded-types/common/RefreshTokenHash.js';
 import type { NonogramKatanaItem } from './documents/dashboard/NonogramKatanaItem.js';
 import {
   NonogramKatanaItem_docType,
@@ -91,6 +90,9 @@ import {
   WorkoutUserConfig_docType,
   WorkoutUserConfigSchema
 } from './documents/workout/WorkoutUserConfig.js';
+import ProjectName from './embedded-types/common/ProjectName.js';
+import type { RefreshTokenHash } from './embedded-types/common/RefreshTokenHash.js';
+import { RefreshTokenHashSchema } from './embedded-types/common/RefreshTokenHash.js';
 import NonogramKatanaItemName, {
   NonogramKatanaItemNameSchema
 } from './embedded-types/dashboard/nonogramKatanaItem/ItemName.js';
@@ -149,21 +151,15 @@ import {
   DashboardTagSettingSchema,
   DashboardTagSettingsSchema
 } from './embedded-types/dashboard/userConfig/Tags.js';
-import {
-  WorkoutDeloadSeverity,
-  WorkoutDeloadTriggerRule,
-  WorkoutSessionLockReason
-} from './services/workout/Mesocycle/WorkoutMesocycleService.types.js';
-import type { WorkoutDeloadRecommendation } from './services/workout/Mesocycle/WorkoutMesocycleService.types.js';
 import type { Fatigue } from './embedded-types/workout/Fatigue.js';
 import { FatigueSchema } from './embedded-types/workout/Fatigue.js';
-import type { MesocycleVolumeSummary } from './embedded-types/workout/MesocycleVolumeSummary.js';
-import { MesocycleVolumeSummarySchema } from './embedded-types/workout/MesocycleVolumeSummary.js';
 import type { WorkoutMesocyclePlanningSettings } from './embedded-types/workout/MesocyclePlanningSettings.js';
 import {
   WorkoutMesocyclePlanningSettingsSchema,
   WorkoutRecoverySessionBehavior
 } from './embedded-types/workout/MesocyclePlanningSettings.js';
+import type { MesocycleVolumeSummary } from './embedded-types/workout/MesocycleVolumeSummary.js';
+import { MesocycleVolumeSummarySchema } from './embedded-types/workout/MesocycleVolumeSummary.js';
 import type { RSM } from './embedded-types/workout/Rsm.js';
 import { RsmSchema } from './embedded-types/workout/Rsm.js';
 import type { RequiredUserId } from './schemas/required-refs/RequiredUserId.js';
@@ -174,28 +170,27 @@ import type { DashboardTaskFilterAndSortResult } from './services/dashboard/Task
 import WorkoutEquipmentTypeService from './services/workout/EquipmentType/WorkoutEquipmentType.service.js';
 import WorkoutExerciseService from './services/workout/Exercise/WorkoutExercise.service.js';
 import WorkoutExerciseCalibrationService from './services/workout/ExerciseCalibration/WorkoutExerciseCalibration.service.js';
-import WorkoutMesocyclePlanContext from './services/workout/Mesocycle/WorkoutMesocyclePlanContext.js';
 import WorkoutMesocycleService from './services/workout/Mesocycle/WorkoutMesocycle.service.js';
+import WorkoutMesocyclePlanContext from './services/workout/Mesocycle/WorkoutMesocyclePlanContext.js';
+import type { WorkoutDeloadRecommendation } from './services/workout/Mesocycle/WorkoutMesocycleService.types.js';
+import {
+  WorkoutDeloadSeverity,
+  WorkoutDeloadTriggerRule,
+  WorkoutSessionLockReason
+} from './services/workout/Mesocycle/WorkoutMesocycleService.types.js';
 import WorkoutMicrocycleService from './services/workout/Microcycle/WorkoutMicrocycle.service.js';
 import WorkoutSessionService from './services/workout/Session/WorkoutSession.service.js';
 import WorkoutSessionExerciseService from './services/workout/SessionExercise/WorkoutSessionExercise.service.js';
 import WorkoutSetService from './services/workout/Set/WorkoutSet.service.js';
 import WorkoutSFRService from './services/workout/util/SFR/WorkoutSFR.service.js';
 import WorkoutVolumePlanningService from './services/workout/util/VolumePlanning/WorkoutVolumePlanning.service.js';
-import { GOOGLE_CLIENT_ID } from './constants/googleClientId.js';
-import { workoutEntitlementDefinitions } from './constants/workoutEntitlementDefinitions.js';
 
 // Export all browser-safe functions and classes from this library
 export {
-  GOOGLE_CLIENT_ID,
   BaseDocumentSchema,
-  ProjectName,
-  RefreshTokenHashSchema,
+  BaseDocumentWithAuditDatesSchema,
   BaseDocumentWithTypeSchema,
-  BaseDocumentWithUpdatedAndCreatedDatesSchema,
   CycleType,
-  WorkoutDeloadSeverity,
-  WorkoutDeloadTriggerRule,
   DashboardTagSettingSchema,
   DashboardTagSettingsSchema,
   DashboardTask_docType,
@@ -220,6 +215,7 @@ export {
   ExercisePropertyType,
   ExerciseRepRange,
   FatigueSchema,
+  GOOGLE_CLIENT_ID,
   MesocycleVolumeSummarySchema,
   NonogramKatanaItem_docType,
   NonogramKatanaItemName,
@@ -230,6 +226,7 @@ export {
   NonogramKatanaUpgradeNameSchema,
   NonogramKatanaUpgradeSchema,
   ParentRecurringTaskInfoSchema,
+  ProjectName,
   RecurrenceBasis,
   RecurrenceBasisSchema,
   RecurrenceEffect,
@@ -238,11 +235,16 @@ export {
   RecurrenceFrequencyType,
   RecurrenceFrequencyTypeSchema,
   RecurrenceInfoSchema,
+  RefreshTokenHashSchema,
   RequiredUserIdSchema,
   RsmSchema,
   StandardFilterSettingSchema,
   UserCTOSchema,
   UserSchema,
+  WorkoutDeloadSeverity,
+  WorkoutDeloadTriggerRule,
+  WorkoutEntitlement,
+  workoutEntitlementDefinitions,
   WorkoutEquipmentType_docType,
   WorkoutEquipmentTypeSchema,
   WorkoutEquipmentTypeService,
@@ -276,8 +278,6 @@ export {
   WorkoutSetSchema,
   WorkoutSetService,
   WorkoutSFRService,
-  WorkoutEntitlement,
-  workoutEntitlementDefinitions,
   WorkoutUserConfig_docType,
   WorkoutUserConfigSchema,
   WorkoutVolumePlanningService
@@ -286,10 +286,8 @@ export {
 // Export TypeScript types where needed
 export type {
   BaseDocument,
-  RefreshTokenHash,
-  WorkoutDeloadRecommendation,
+  BaseDocumentWithAuditDates,
   BaseDocumentWithType,
-  BaseDocumentWithUpdatedAndCreatedDates,
   DashboardTagSetting,
   DashboardTagSettings,
   DashboardTask,
@@ -312,11 +310,13 @@ export type {
   ParentRecurringTaskInfo,
   RecurrenceFrequency,
   RecurrenceInfo,
+  RefreshTokenHash,
   RequiredUserId,
   RSM,
   StandardFilterSetting,
   User,
   UserCTO,
+  WorkoutDeloadRecommendation,
   WorkoutEquipmentType,
   WorkoutExercise,
   WorkoutExerciseCalibration,

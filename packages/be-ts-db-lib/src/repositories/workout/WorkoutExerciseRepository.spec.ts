@@ -9,10 +9,12 @@ import { describe, expect, it } from 'vitest';
 import workoutTestUtil from '../../../test-util/projects/workout/workoutTestUtil.js';
 import WorkoutExerciseCalibrationRepository from './WorkoutExerciseCalibrationRepository.js';
 import WorkoutExerciseRepository from './WorkoutExerciseRepository.js';
+import WorkoutSessionRepository from './WorkoutSessionRepository.js';
 
 describe('WorkoutExerciseRepository', () => {
   const repo = WorkoutExerciseRepository.getRepo();
   const calibrationRepo = WorkoutExerciseCalibrationRepository.getRepo();
+  const sessionRepo = WorkoutSessionRepository.getRepo();
 
   describe('Basic CRUD Operations', () => {
     it('should insert a new exercise with muscle groups and equipment', async () => {
@@ -103,7 +105,7 @@ describe('WorkoutExerciseRepository', () => {
         name: 'Pull Up'
       });
 
-      await repo.update({
+      await repo.updateOne({
         _id: exercise._id,
         exerciseName: 'Weighted Pull Up'
       });
@@ -128,7 +130,7 @@ describe('WorkoutExerciseRepository', () => {
         name: 'Overhead Press'
       });
 
-      await repo.delete(exercise._id);
+      await repo.deleteOne(exercise._id);
 
       const retrieved = await repo.get({ _id: exercise._id });
       expect(retrieved).toBeNull();
@@ -189,7 +191,7 @@ describe('WorkoutExerciseRepository', () => {
 
     it('should reject update without _id', async () => {
       await expect(
-        repo.update({
+        repo.updateOne({
           exerciseName: 'Test'
         })
       ).rejects.toThrow('No _id defined for WorkoutExercise update');
@@ -221,7 +223,7 @@ describe('WorkoutExerciseRepository', () => {
       expect(retrievedCalibration).toBeTruthy();
 
       // Delete the exercise
-      await repo.delete(exercise._id);
+      await repo.deleteOne(exercise._id);
 
       // Verify calibration is also deleted
       const deletedCalibration = await calibrationRepo.get({ _id: calibration._id });
@@ -230,6 +232,56 @@ describe('WorkoutExerciseRepository', () => {
   });
 
   describe('buildExerciseCTOsForUser', () => {
+    it('should leave out soft-deleted exercises', async () => {
+      const { testUser: user, exercise } = await workoutTestUtil.insertExerciseSetup({
+        prefix: 'WorkoutExerciseRepository.buildCTOs'
+      });
+
+      await repo.deleteOne(exercise._id);
+
+      const ctos = await repo.buildExerciseCTOsForUser(user._id);
+      expect(ctos.find((c) => c._id === exercise._id)).toBeUndefined();
+    });
+
+    it('should leave out soft-deleted calibrations', async () => {
+      const { testUser: user, exercise } = await workoutTestUtil.insertExerciseSetup({
+        prefix: 'WorkoutExerciseRepository.buildCTOs'
+      });
+      const lighterCalibration = await workoutTestUtil.insertCalibration({
+        userId: user._id,
+        exerciseId: exercise._id,
+        weight: 80,
+        reps: 8
+      });
+      const heavierCalibration = await workoutTestUtil.insertCalibration({
+        userId: user._id,
+        exerciseId: exercise._id,
+        weight: 120,
+        reps: 8
+      });
+
+      await calibrationRepo.deleteOne(heavierCalibration._id);
+
+      const ctos = await repo.buildExerciseCTOsForUser(user._id);
+      const cto = ctos.find((c) => c._id === exercise._id);
+      expect(cto?.bestCalibration?._id).toBe(lighterCalibration._id);
+    });
+
+    it('should leave out soft-deleted sessions and their sets', async () => {
+      const { testUser: user, exercise } = await workoutTestUtil.insertExerciseSetup({
+        prefix: 'WorkoutExerciseRepository.buildCTOs'
+      });
+      const { session } = await workoutTestUtil.insertSessionHierarchy(user._id, exercise);
+
+      await sessionRepo.deleteOne(session._id);
+
+      const ctos = await repo.buildExerciseCTOsForUser(user._id);
+      const cto = ctos.find((c) => c._id === exercise._id);
+      expect(cto?.bestSet).toBeNull();
+      expect(cto?.lastSessionExercise).toBeNull();
+      expect(cto?.lastAccumulationSessionExercise).toBeNull();
+    });
+
     it('should return CTO with correct equipmentType', async () => {
       const user = await workoutTestUtil.insertUser('WorkoutExerciseRepository.buildCTOs');
       const mg = await workoutTestUtil.insertMuscleGroup(user._id, 'Chest');
