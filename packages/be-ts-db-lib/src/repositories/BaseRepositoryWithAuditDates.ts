@@ -39,7 +39,9 @@ export default abstract class BaseRepositoryWithAuditDates<
     defaultUpdateCleaner?: (doc: Partial<TBaseType>) => Partial<TBaseType>
   ) {
     const updateCleaner = (doc: Partial<TBaseType>) =>
-      CleanDocument.createdDate(defaultUpdateCleaner ? defaultUpdateCleaner(doc) : doc);
+      CleanDocument.deletedDate(
+        CleanDocument.createdDate(defaultUpdateCleaner ? defaultUpdateCleaner(doc) : doc)
+      );
     super(collectionName, validator, defaultFilter, updateCleaner);
   }
 

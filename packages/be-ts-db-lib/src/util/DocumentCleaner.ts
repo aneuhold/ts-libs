@@ -33,4 +33,10 @@ export default class CleanDocument {
     delete docCopy.createdDate;
     return docCopy;
   }
+
+  static deletedDate<TDocType extends BaseDocumentWithAuditDates>(updateDoc: Partial<TDocType>) {
+    const docCopy = { ...updateDoc };
+    delete docCopy.deletedDate;
+    return docCopy;
+  }
 }

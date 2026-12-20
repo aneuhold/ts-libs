@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### 🏗️ Changed
 
-- Every workout get option now uses `ProjectWorkoutPrimaryEndpointGetOptionsBase` (`all` and `updatedAfter`), replacing the per-type filters such as `objectFilter`, `active`, `completed`, and date range options.
+- Every workout get option except `exerciseCTOs` and `muscleGroupVolumeCTOs` now uses `ProjectWorkoutPrimaryEndpointGetOptionsBase` (`all` and `updatedAfter`), replacing the per-type filters such as `objectFilter`, `active`, `completed`, and date range options.
 
 ## 🔖 [4.0.5] (2026-12-12)
 

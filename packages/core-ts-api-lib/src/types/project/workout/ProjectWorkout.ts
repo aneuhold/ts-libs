@@ -77,11 +77,11 @@ export interface ProjectWorkoutPrimaryEndpointOptions {
     /**
      * Get exercise CTOs (bundled exercise + equipment + calibration + set data).
      */
-    exerciseCTOs?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
+    exerciseCTOs?: { all?: boolean };
     /**
      * Get muscle group volume CTOs (bundled muscle group + mesocycle history).
      */
-    muscleGroupVolumeCTOs?: ProjectWorkoutPrimaryEndpointGetOptionsBase;
+    muscleGroupVolumeCTOs?: { all?: boolean };
   };
   insert?: {
     /**

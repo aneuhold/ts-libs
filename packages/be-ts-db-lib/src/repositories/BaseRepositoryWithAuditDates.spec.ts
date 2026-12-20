@@ -149,6 +149,16 @@ describe('Integration Tests', () => {
       expect(stored?.lastUpdatedDate.getTime()).toBeGreaterThanOrEqual(timeBeforeUpdate.getTime());
       expect(stored?.createdDate).toEqual(mesocycle.createdDate);
     });
+
+    it('should leave deletedDate unchanged', async () => {
+      const { liveMesocycle, deletedMesocycle } = await insertLiveAndDeletedMesocycles();
+
+      await repo.updateOne({ _id: liveMesocycle._id, deletedDate: new Date() });
+      await repo.updateOne({ _id: deletedMesocycle._id, deletedDate: null });
+
+      expect(await repo.get({ _id: liveMesocycle._id })).not.toBeNull();
+      expect(await repo.get({ _id: deletedMesocycle._id })).toBeNull();
+    });
   });
 
   describe('updateMany', () => {
